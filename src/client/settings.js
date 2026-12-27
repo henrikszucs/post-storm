@@ -5,6 +5,10 @@ const TABLE = "settings";
 
 export const DEFAULT_SETTINGS = {
     "mode": "auto",
+    "color": "#6750a4",
+    "language": "auto",
+    "autostart": false,
+    "tray": false,
     "connection": {
         "host": "",
         "port": 465,

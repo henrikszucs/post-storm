@@ -10,3 +10,14 @@
     block-size: auto;
     padding: 0;
 }
+
+/* The color input is invisible, so its button has to show when it is focused */
+.button:has(> :focus-visible) {
+    outline: .125rem solid var(--primary);
+    outline-offset: .25rem;
+}
+
+/* The palette and other popups of the browser are dark too */
+.dark {
+    color-scheme: dark;
+}

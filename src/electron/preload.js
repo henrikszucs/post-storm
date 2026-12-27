@@ -3,7 +3,10 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 // Everything the client can ask from Electron
 contextBridge.exposeInMainWorld("electron", {
+    "ready": () => ipcRenderer.invoke("ready"),
     "getVersion": () => ipcRenderer.invoke("get-version"),
     "setMode": (mode) => ipcRenderer.invoke("set-mode", mode),
-    "encrypt": (text) => ipcRenderer.invoke("encrypt", text)
+    "encrypt": (text) => ipcRenderer.invoke("encrypt", text),
+    "setAutostart": (enabled) => ipcRenderer.invoke("set-autostart", enabled),
+    "setTray": (texts) => ipcRenderer.invoke("set-tray", texts)
 });

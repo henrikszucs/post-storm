@@ -11,7 +11,7 @@ test("settings have defaults until they are saved, then keep their values", asyn
     await saveSetting("mode", "dark");
     await saveSetting("connection", connection);
 
-    assert.deepEqual(await loadSettings(), { "mode": "dark", "connection": connection });
+    assert.deepEqual(await loadSettings(), { ...DEFAULT_SETTINGS, "mode": "dark", "connection": connection });
 });
 
 test("a failed write is reported", async (t) => {

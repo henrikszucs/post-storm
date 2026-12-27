@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hu" hidden>
+<html lang="hu">
     <head>
         <meta charset="UTF-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net">
@@ -7,13 +7,14 @@
         <link rel="stylesheet" href="libs/beercss/beer.min.css">
         <link rel="stylesheet" href="index.css">
         <script type="module" src="libs/beercss/beer.min.js"></script>
+        <script type="module" src="libs/material-dynamic-colors/material-dynamic-colors.min.js"></script>
         <script type="module" src="index.js"></script>
     </head>
     <body>
         <header>
             <nav>
                 <h5 class="max">Post Storm</h5>
-                <button class="circle transparent" data-ui="#settings" aria-label="Beállítások">
+                <button class="circle transparent" data-ui="#settings" data-label="settings">
                     <i>settings</i>
                 </button>
             </nav>
@@ -24,15 +25,15 @@
                 <div>
                     <i class="extra">outgoing_mail</i>
                     <h5>Post Storm</h5>
-                    <p>Hírlevélküldő alkalmazás</p>
+                    <p data-text="description"></p>
                 </div>
             </article>
         </main>
 
         <dialog id="settings" class="modal large">
             <nav>
-                <h5 class="max">Beállítások</h5>
-                <button class="circle transparent" data-ui="#settings" aria-label="Bezárás">
+                <h5 class="max" data-text="settings"></h5>
+                <button class="circle transparent" data-ui="#settings" data-label="close">
                     <i>close</i>
                 </button>
             </nav>
@@ -40,33 +41,108 @@
                 <nav class="left max transparent">
                     <a class="active" data-ui="#settings-appearance" tabindex="0">
                         <i>palette</i>
-                        <span>Megjelenés</span>
+                        <span data-text="appearance"></span>
                     </a>
                     <a data-ui="#settings-connection" tabindex="0">
                         <i>dns</i>
-                        <span>Kapcsolat</span>
+                        <span data-text="connection"></span>
                     </a>
                     <a data-ui="#settings-about" tabindex="0">
                         <i>info</i>
-                        <span>Névjegy</span>
+                        <span data-text="about"></span>
                     </a>
                 </nav>
 
                 <div class="max">
                     <form class="page active" id="settings-appearance">
-                        <h6>Téma</h6>
-                        <nav class="vertical">
+                        <h6 data-text="mode"></h6>
+                        <nav class="wrap">
                             <label class="radio">
                                 <input type="radio" name="mode" value="auto">
-                                <span>Rendszer szerint</span>
+                                <span data-text="mode-auto"></span>
                             </label>
                             <label class="radio">
                                 <input type="radio" name="mode" value="light">
-                                <span>Világos</span>
+                                <span data-text="mode-light"></span>
                             </label>
                             <label class="radio">
                                 <input type="radio" name="mode" value="dark">
-                                <span>Sötét</span>
+                                <span data-text="mode-dark"></span>
+                            </label>
+                        </nav>
+
+                        <h6 data-text="color"></h6>
+                        <nav class="wrap">
+                            <label class="radio icon extra" style="--primary: #6750a4">
+                                <input type="radio" name="color" value="#6750a4" data-label="color-purple">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #3f51b5">
+                                <input type="radio" name="color" value="#3f51b5" data-label="color-indigo">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #2196f3">
+                                <input type="radio" name="color" value="#2196f3" data-label="color-blue">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #00768e">
+                                <input type="radio" name="color" value="#00768e" data-label="color-teal">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #4caf50">
+                                <input type="radio" name="color" value="#4caf50" data-label="color-green">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #ffc107">
+                                <input type="radio" name="color" value="#ffc107" data-label="color-yellow">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #ff9800">
+                                <input type="radio" name="color" value="#ff9800" data-label="color-orange">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #f44336">
+                                <input type="radio" name="color" value="#f44336" data-label="color-red">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="radio icon extra" style="--primary: #e91e63">
+                                <input type="radio" name="color" value="#e91e63" data-label="color-pink">
+                                <span><i class="fill">circle</i><i class="fill">check_circle</i></span>
+                            </label>
+                            <label class="button circle" id="custom-color">
+                                <i>palette</i>
+                                <input type="color" name="color" data-label="color-custom">
+                            </label>
+                        </nav>
+
+                        <div class="field label border suffix">
+                            <select name="language">
+                                <option value="auto" data-text="language-auto"></option>
+                                <option value="hu">Magyar</option>
+                                <option value="en">English</option>
+                            </select>
+                            <label data-text="language"></label>
+                            <i>arrow_drop_down</i>
+                        </div>
+
+                        <nav>
+                            <div class="max">
+                                <div data-text="autostart"></div>
+                                <div class="small-text" data-text="autostart-note"></div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" name="autostart" data-label="autostart">
+                                <span></span>
+                            </label>
+                        </nav>
+                        <nav>
+                            <div class="max">
+                                <div data-text="tray"></div>
+                                <div class="small-text" data-text="tray-note"></div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" name="tray" data-label="tray">
+                                <span></span>
                             </label>
                         </nav>
                     </form>
@@ -75,37 +151,37 @@
                         <div class="grid">
                             <div class="s8 field label border">
                                 <input type="text" name="host" required>
-                                <label>Kiszolgáló</label>
+                                <label data-text="host"></label>
                             </div>
                             <div class="s4 field label border">
                                 <input type="number" name="port" min="1" max="65535" required>
-                                <label>Port</label>
+                                <label data-text="port"></label>
                             </div>
                             <div class="s6 field label border">
                                 <input type="text" name="user" required>
-                                <label>Felhasználó</label>
+                                <label data-text="user"></label>
                             </div>
                             <div class="s6 field label border suffix">
                                 <input type="password" name="password">
-                                <label>Jelszó</label>
+                                <label data-text="password"></label>
                                 <i>visibility</i>
-                                <output id="password-saved" hidden>Üresen hagyva a mentett jelszó megmarad.</output>
+                                <output id="password-saved" data-text="password-saved" hidden></output>
                             </div>
                             <div class="s12 field label border">
                                 <input type="text" name="from">
-                                <label>Feladó</label>
+                                <label data-text="from"></label>
                             </div>
                         </div>
                         <nav class="right-align">
-                            <button>Mentés</button>
+                            <button data-text="save"></button>
                         </nav>
                     </form>
 
                     <div class="page center-align" id="settings-about">
                         <i class="extra">outgoing_mail</i>
                         <h5>Post Storm</h5>
-                        <p>Hírlevélküldő alkalmazás</p>
-                        <p>Verzió: <span id="version"></span></p>
+                        <p data-text="description"></p>
+                        <p><span data-text="version"></span>: <span id="version"></span></p>
                     </div>
                 </div>
             </div>

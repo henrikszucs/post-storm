@@ -25,7 +25,8 @@ The first `npm start` also downloads the Electron binary.
 | --- | --- |
 | `src/electron/` | Electron main process |
 | `src/client/` | User interface |
-| `src/client/libs/` | Libraries: Beer CSS 5.0.4 and [easy-idb](https://github.com/henrikszucs/easy-idb) 1.0.1 |
+| `src/client/languages/` | Texts of the user interface, one file for each language |
+| `src/client/libs/` | Libraries: Beer CSS 5.0.4 with [material-dynamic-colors](https://github.com/leonardorafael/material-dynamic-colors) 1.2.0 for its color themes, and [easy-idb](https://github.com/henrikszucs/easy-idb) 1.0.1 |
 | `src/build.js` | Build script |
 | `test/` | Tests |
 | `docs/plans/` | Plans |

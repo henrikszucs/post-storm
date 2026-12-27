@@ -1,3 +1,4 @@
+import { setLanguage, text } from "./language.js";
 import { DEFAULT_SETTINGS, loadSettings, saveSetting } from "./settings.js";
 
 let messageTimer = 0;
@@ -25,27 +26,62 @@ const setupSettingsWindow = () => {
     });
 };
 
-const setupAppearance = (settings) => {
+const setupAppearance = async (settings) => {
     const form = document.getElementById("settings-appearance");
-    const mode = form.elements["mode"];
-    const applyMode = () => {
-        ui("mode", mode.value);
-        // The title bar belongs to Electron
-        electron.setMode(mode.value);
-    };
+    const { mode, color, language, autostart, tray } = form.elements;
 
-    mode.value = settings["mode"];
-    applyMode();
-    form.addEventListener("change", async () => {
-        applyMode();
+    const applyTray = (enabled) => electron.setTray(enabled ? { "open": text("open"), "quit": text("quit") } : null);
+    const apply = {
+        "mode": (value) => {
+            ui("mode", value);
+            // The title bar belongs to Electron
+            return electron.setMode(value);
+        },
+        "color": (value) => {
+            for (const control of color) {
+                if (control.type === "radio") {
+                    control.checked = control.value === value;
+                } else {
+                    control.value = value;
+                }
+            }
+            // The palette is filled when none of the predefined colors is in use
+            document.getElementById("custom-color").classList.toggle("border", color.value !== "");
+            return ui("theme", value);
+        },
+        "language": (value) => {
+            setLanguage(value);
+            // The menu in the tray also has texts
+            return applyTray(tray.checked);
+        },
+        "autostart": (value) => electron.setAutostart(value),
+        "tray": applyTray
+    };
+    const getValue = (control) => control.type === "checkbox" ? control.checked : control.value;
+
+    // The palette sends many inputs while a color is being chosen, but only one change at the end
+    form.addEventListener("input", ({ target }) => apply[target.name](getValue(target)));
+    form.addEventListener("change", async ({ target }) => {
         try {
-            await saveSetting("mode", mode.value);
+            await saveSetting(target.name, getValue(target));
         } catch (error) {
-            showError("Nem sikerült menteni a témát.", error);
+            showError(text("error-save"), error);
         }
     });
     // Follows the system when its theme changes while the application is running
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => ui("mode", mode.value));
+
+    mode.value = settings["mode"];
+    language.value = settings["language"];
+    autostart.checked = settings["autostart"];
+    tray.checked = settings["tray"];
+    await apply["mode"](settings["mode"]);
+    await apply["color"](settings["color"]);
+    await apply["language"](settings["language"]);
+    if (settings["autostart"]) {
+        // The application may have been moved since the last start
+        await apply["autostart"](true);
+    }
 };
 
 const setupConnection = (settings) => {
@@ -65,6 +101,11 @@ const setupConnection = (settings) => {
     };
 
     showConnection();
+    // The browser would write these in the language of the system
+    form.addEventListener("invalid", ({ target }) => {
+        target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : "error-port"));
+    }, true);
+    form.addEventListener("input", ({ target }) => target.setCustomValidity(""));
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         try {
@@ -78,9 +119,9 @@ const setupConnection = (settings) => {
             await saveSetting("connection", changed);
             connection = changed;
             showConnection();
-            showMessage("Kapcsolat elmentve.");
+            showMessage(text("connection-saved"));
         } catch (error) {
-            showError("Nem sikerült menteni a kapcsolatot.", error);
+            showError(text("error-save"), error);
         }
     });
 };
@@ -90,15 +131,13 @@ const start = async () => {
     try {
         settings = await loadSettings();
     } catch (error) {
-        showError("Nem sikerült betölteni a beállításokat.", error);
+        showError(text("error-load"), error);
     }
     setupSettingsWindow();
-    setupAppearance(settings);
     setupConnection(settings);
+    await setupAppearance(settings);
     document.getElementById("version").textContent = await electron.getVersion();
 };
 
-// The page is hidden until now, so it does not flash in the wrong theme
-start().finally(() => {
-    document.documentElement.hidden = false;
-});
+// The window is hidden until then
+start().finally(() => electron.ready());
