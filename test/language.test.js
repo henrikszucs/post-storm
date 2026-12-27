@@ -5,20 +5,24 @@ const path = require("node:path");
 const test = require("node:test");
 
 const CLIENT_PATH = path.join(__dirname, "..", "src", "client");
+const LANGUAGES = fs.readdirSync(path.join(CLIENT_PATH, "languages"));
 
-const findKeys = (code, pattern) => Array.from(code.matchAll(pattern), ([, key]) => key);
+const findAll = (code, pattern) => Array.from(code.matchAll(pattern), ([, found]) => found);
 
-for (const name of fs.readdirSync(path.join(CLIENT_PATH, "languages"))) {
+for (const name of LANGUAGES) {
     test(`${name} has exactly the texts that the page uses`, async () => {
         const page = fs.readFileSync(path.join(CLIENT_PATH, "index.html"), "utf8");
         const script = fs.readFileSync(path.join(CLIENT_PATH, "index.js"), "utf8");
+        const languages = await Promise.all(LANGUAGES.map((file) => import(`../src/client/languages/${file}`)));
+        const known = new Set(languages.flatMap((language) => Object.keys(language["default"])));
         const used = new Set([
-            ...findKeys(page, /data-(?:text|label)="([^"]+)"/g),
+            ...findAll(page, /data-(?:text|label)="([^"]+)"/g),
             // One call can choose from more texts
-            ...findKeys(script, /\btext\(([^)]+)\)/g).flatMap((code) => findKeys(code, /"([^"]+)"/g))
+            ...findAll(script, /\btext\(([^)]+)\)/g).flatMap((code) => findAll(code, /"([^"]+)"/g)),
+            // Some calls get their text from a variable, so every string that names a text counts
+            ...findAll(script, /"([^"]*)"/g).filter((string) => known.has(string))
         ]);
-        const { "default": texts } = await import(`../src/client/languages/${name}`);
 
-        assert.deepEqual(new Set(Object.keys(texts)), used);
+        assert.deepEqual(new Set(Object.keys(languages[LANGUAGES.indexOf(name)]["default"])), used);
     });
 }

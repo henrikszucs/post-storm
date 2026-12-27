@@ -3,15 +3,32 @@ require("fake-indexeddb/auto");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
+const CONNECTION = { "host": "smtp.example.com", "port": 465, "user": "user", "password": "encrypted", "from": "" };
+
 test("settings have defaults until they are saved, then keep their values", async () => {
     const { DEFAULT_SETTINGS, loadSettings, saveSetting } = await import("../src/client/settings.js");
     assert.deepEqual(await loadSettings(), DEFAULT_SETTINGS);
 
-    const connection = { ...DEFAULT_SETTINGS["connection"], "host": "smtp.example.com" };
+    const connections = [{ "id": "1", ...CONNECTION }, { "id": "2", ...CONNECTION }];
     await saveSetting("mode", "dark");
-    await saveSetting("connection", connection);
+    await saveSetting("connections", connections);
 
-    assert.deepEqual(await loadSettings(), { ...DEFAULT_SETTINGS, "mode": "dark", "connection": connection });
+    assert.deepEqual(await loadSettings(), { ...DEFAULT_SETTINGS, "mode": "dark", "connections": connections });
+});
+
+test("the only connection of the first versions becomes the first one in the list", async () => {
+    const { loadSettings, saveSetting } = await import("../src/client/settings.js");
+    await loadSettings();
+    await saveSetting("connection", CONNECTION);
+
+    const { connection, connections } = await loadSettings();
+    const [{ id, ...moved }, ...others] = connections;
+    assert.equal(connection, undefined);
+    assert.match(id, /./);
+    assert.deepEqual(moved, CONNECTION);
+    assert.deepEqual(others, []);
+    // It was really moved, so the next start finds the same list
+    assert.deepEqual((await loadSettings())["connections"], connections);
 });
 
 test("a failed write is reported", async (t) => {

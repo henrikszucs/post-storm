@@ -21,3 +21,29 @@
 .dark {
     color-scheme: dark;
 }
+
+/* Beer CSS keeps a window hidden for a moment when it opens, so nothing in it could get the focus */
+dialog[open] {
+    transition: opacity var(--speed3), transform var(--speed3);
+}
+
+/* Beer CSS only shows it behind a window that was opened with its own script */
+dialog:modal::backdrop {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Only an empty list needs the text after it */
+#connections:not(:empty) + p {
+    display: none;
+}
+
+/* The rows cannot be clicked, only the buttons in them */
+#connections > li {
+    cursor: default;
+}
+
+/* A long name would push the buttons out of the window */
+.user, .server, .details {
+    overflow-wrap: anywhere;
+}

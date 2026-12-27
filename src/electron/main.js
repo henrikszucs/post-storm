@@ -2,6 +2,7 @@
 const { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, protocol, safeStorage, screen, Tray } = require("electron");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { testConnection } = require("./mail.js");
 
 const CLIENT_PATH = path.join(__dirname, "..", "client");
 // The browser stores the settings under this address, so changing it would lose them
@@ -121,6 +122,16 @@ const start = () => {
     ipcMain.handle("encrypt", async (event, text) => {
         const encrypted = await safeStorage.encryptStringAsync(text);
         return encrypted.toString("base64");
+    });
+    ipcMain.handle("test-connection", async (event, connection) => {
+        try {
+            const { result } = await safeStorage.decryptStringAsync(Buffer.from(connection["password"], "base64"));
+            await testConnection({ ...connection, "password": result });
+            return null;
+        } catch (error) {
+            // A thrown error would lose its code on the way to the page
+            return { "code": error.code, "message": error.message };
+        }
     });
     ipcMain.handle("set-autostart", (event, enabled) => setAutostart(enabled));
     ipcMain.handle("set-tray", (event, texts) => setTray(win, texts));

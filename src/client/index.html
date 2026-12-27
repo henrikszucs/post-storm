@@ -14,7 +14,7 @@
         <header>
             <nav>
                 <h5 class="max">Post Storm</h5>
-                <button class="circle transparent" data-ui="#settings" data-label="settings">
+                <button class="circle transparent" commandfor="settings" command="show-modal" data-label="settings">
                     <i>settings</i>
                 </button>
             </nav>
@@ -30,10 +30,10 @@
             </article>
         </main>
 
-        <dialog id="settings" class="modal large">
+        <dialog id="settings" class="large">
             <nav>
                 <h5 class="max" data-text="settings"></h5>
-                <button class="circle transparent" data-ui="#settings" data-label="close">
+                <button class="circle transparent" commandfor="settings" command="close" data-label="close">
                     <i>close</i>
                 </button>
             </nav>
@@ -43,9 +43,9 @@
                         <i>palette</i>
                         <span data-text="appearance"></span>
                     </a>
-                    <a data-ui="#settings-connection" tabindex="0">
+                    <a data-ui="#settings-connections" tabindex="0">
                         <i>dns</i>
-                        <span data-text="connection"></span>
+                        <span data-text="connections"></span>
                     </a>
                     <a data-ui="#settings-about" tabindex="0">
                         <i>info</i>
@@ -147,35 +147,17 @@
                         </nav>
                     </form>
 
-                    <form class="page" id="settings-connection">
-                        <div class="grid">
-                            <div class="s8 field label border">
-                                <input type="text" name="host" required>
-                                <label data-text="host"></label>
-                            </div>
-                            <div class="s4 field label border">
-                                <input type="number" name="port" min="1" max="65535" required>
-                                <label data-text="port"></label>
-                            </div>
-                            <div class="s6 field label border">
-                                <input type="text" name="user" required>
-                                <label data-text="user"></label>
-                            </div>
-                            <div class="s6 field label border suffix">
-                                <input type="password" name="password">
-                                <label data-text="password"></label>
-                                <i>visibility</i>
-                                <output id="password-saved" data-text="password-saved" hidden></output>
-                            </div>
-                            <div class="s12 field label border">
-                                <input type="text" name="from">
-                                <label data-text="from"></label>
-                            </div>
-                        </div>
-                        <nav class="right-align">
-                            <button data-text="save"></button>
+                    <div class="page" id="settings-connections">
+                        <nav>
+                            <h6 class="max" data-text="connections"></h6>
+                            <button id="connection-add">
+                                <i>add</i>
+                                <span data-text="add"></span>
+                            </button>
                         </nav>
-                    </form>
+                        <ul class="list border" id="connections"></ul>
+                        <p class="center-align" data-text="connections-empty"></p>
+                    </div>
 
                     <div class="page center-align" id="settings-about">
                         <i class="extra">outgoing_mail</i>
@@ -185,6 +167,75 @@
                     </div>
                 </div>
             </div>
+        </dialog>
+
+        <template id="connection-row">
+            <li>
+                <div class="max wrap">
+                    <div class="user"></div>
+                    <div class="server small-text"></div>
+                    <div class="result" role="status"></div>
+                    <div class="details small-text"></div>
+                </div>
+                <button class="circle transparent" name="test" data-label="test">
+                    <i>network_check</i>
+                    <div class="tooltip" data-text="test"></div>
+                </button>
+                <button class="circle transparent" name="edit" data-label="edit">
+                    <i>edit</i>
+                    <div class="tooltip" data-text="edit"></div>
+                </button>
+                <button class="circle transparent" name="delete" data-label="delete">
+                    <i>delete</i>
+                    <div class="tooltip" data-text="delete"></div>
+                </button>
+            </li>
+        </template>
+
+        <dialog id="connection" class="large-width">
+            <h5></h5>
+            <form>
+                <div class="grid">
+                    <div class="s8 field label border">
+                        <input type="text" name="host" required autofocus>
+                        <label data-text="host"></label>
+                    </div>
+                    <div class="s4 field label border">
+                        <input type="number" name="port" value="465" min="1" max="65535" required>
+                        <label data-text="port"></label>
+                    </div>
+                    <div class="s6 field label border">
+                        <input type="text" name="user" required>
+                        <label data-text="user"></label>
+                    </div>
+                    <div class="s6 field label border suffix">
+                        <input type="password" name="password">
+                        <label data-text="password"></label>
+                        <i>visibility</i>
+                        <output id="password-saved" data-text="password-saved" hidden></output>
+                    </div>
+                    <div class="s12 field label border">
+                        <input type="text" name="from">
+                        <label data-text="from"></label>
+                    </div>
+                </div>
+                <nav class="right-align">
+                    <button type="button" class="border" commandfor="connection" command="close" data-text="cancel"></button>
+                    <button data-text="save"></button>
+                </nav>
+            </form>
+        </dialog>
+
+        <dialog id="connection-delete">
+            <h5 data-text="connection-delete"></h5>
+            <p data-text="connection-delete-question"></p>
+            <p class="user bold"></p>
+            <form method="dialog">
+                <nav class="right-align">
+                    <button class="border" data-text="cancel"></button>
+                    <button value="delete" data-text="delete"></button>
+                </nav>
+            </form>
         </dialog>
 
         <div class="snackbar" id="message" popover="manual"></div>

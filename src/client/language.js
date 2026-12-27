@@ -13,14 +13,25 @@ let language = DEFAULT_LANGUAGE;
 
 export const text = (key) => LANGUAGES[language][key];
 
-// Writes the texts of the page in a language, "auto" is the language of the system
+// Writes the texts of the elements in a part of the page
+export const translate = (root) => {
+    for (const element of root.querySelectorAll("[data-text]")) {
+        element.textContent = text(element.dataset["text"]);
+    }
+    for (const element of root.querySelectorAll("[data-label]")) {
+        element.ariaLabel = text(element.dataset["label"]);
+    }
+};
+
+// Changes the text of an element, which also follows the language later
+export const setText = (element, key) => {
+    element.dataset["text"] = key;
+    element.textContent = text(key);
+};
+
+// Writes the page in a language, "auto" is the language of the system
 export const setLanguage = (setting) => {
     language = setting === "auto" ? DEFAULT_LANGUAGE : setting;
     document.documentElement.lang = language;
-    for (const element of document.querySelectorAll("[data-text]")) {
-        element.textContent = text(element.dataset["text"]);
-    }
-    for (const element of document.querySelectorAll("[data-label]")) {
-        element.ariaLabel = text(element.dataset["label"]);
-    }
+    translate(document);
 };
