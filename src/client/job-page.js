@@ -1,3 +1,4 @@
+import { setupRecipients } from "./job-recipients.js";
 import { saveJob } from "./jobs.js";
 import { text } from "./language.js";
 import { showError } from "./messages.js";
@@ -9,6 +10,7 @@ export const setupJobPage = (settings, showJobs) => {
     const senders = document.getElementById("senders");
     const template = document.getElementById("sender-row");
     const steps = Array.from(document.querySelectorAll("#job nav.left a"), (link) => link.dataset["ui"]);
+    const showRecipients = setupRecipients();
     let job = { "senders": [] };
     let oldName = "";
 
@@ -75,6 +77,7 @@ export const setupJobPage = (settings, showJobs) => {
         oldName = job["name"];
         name.value = oldName;
         showSenders();
+        showRecipients(job);
         showStep(steps[0]);
         ui("#job");
         if (isNew) {

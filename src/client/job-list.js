@@ -1,6 +1,7 @@
 import { PAGE_SIZE, createJob, deleteJobs, loadJobs } from "./jobs.js";
 import { formatDate, text, translate } from "./language.js";
 import { confirmDelete, showError } from "./messages.js";
+import { setupPager } from "./pager.js";
 
 // The list of the jobs, returns the function that shows it
 export const setupJobList = (openJob) => {
@@ -9,8 +10,6 @@ export const setupJobList = (openJob) => {
     const selectPage = document.getElementById("jobs-select");
     const deleteButton = document.getElementById("jobs-delete");
     const addButton = document.getElementById("job-add");
-    const pages = document.getElementById("jobs-pages");
-    const [previousButton, nextButton] = pages.querySelectorAll("button");
     // The names of the selected jobs by their ids, the ones on other pages are also kept
     const selected = new Map();
     let page = 0;
@@ -53,24 +52,17 @@ export const setupJobList = (openJob) => {
             const { count, jobs, ...loaded } = await loadJobs(wantedPage);
             page = loaded["page"];
             list.replaceChildren(...jobs.map(createRow));
-            const first = page * PAGE_SIZE + 1;
-            pages.hidden = count <= PAGE_SIZE;
-            pages.querySelector("span").textContent = `${first}–${first + jobs.length - 1} / ${count}`;
-            previousButton.disabled = page === 0;
-            nextButton.disabled = first + jobs.length > count;
+            showPager(page, PAGE_SIZE, count);
             showSelection();
         } catch (error) {
             showError(text("error-load-jobs"), error);
         }
     };
 
-    const turnPage = async (offset) => {
-        await showPage(page + offset);
+    const showPager = setupPager(document.getElementById("jobs-pages"), async (wantedPage) => {
+        await showPage(wantedPage);
         scrollTo(0, 0);
-    };
-
-    previousButton.addEventListener("click", () => turnPage(-1));
-    nextButton.addEventListener("click", () => turnPage(1));
+    });
     selectPage.addEventListener("change", () => {
         // Every click below also changes the state of this one
         const { checked } = selectPage;

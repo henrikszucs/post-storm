@@ -1,7 +1,7 @@
 import idb from "./libs/easy-idb/idb.min.js";
 
 const DATABASE = "post-storm";
-const TABLES = ["settings", "jobs"];
+const TABLES = ["settings", "jobs", "recipients"];
 
 let db = null;
 
@@ -12,13 +12,14 @@ export const openDatabase = async () => {
 
 export const getTable = (name) => idb.TableGet(db, name);
 
-// Changes a table and resolves when it is stored
-export const write = async (name, change) => {
-    const table = getTable(name);
-    // The library also resolves when a write fails, only the transaction tells it
+// Changes tables together and resolves when everything is stored
+export const write = async (names, change) => {
+    // The library can only change one table at once
+    const transaction = db.transaction(names, "readwrite", { "durability": "strict" });
+    // It also resolves when a write fails, only the transaction tells it
     const committed = new Promise((resolve, reject) => {
-        table.transaction.oncomplete = resolve;
-        table.transaction.onabort = () => reject(table.transaction.error);
+        transaction.oncomplete = resolve;
+        transaction.onabort = () => reject(transaction.error);
     });
-    await Promise.all([change(table), committed]);
+    await Promise.all([change(...names.map((name) => transaction.objectStore(name))), committed]);
 };

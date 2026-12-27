@@ -22,7 +22,7 @@ for (const name of LANGUAGES) {
             // One call can choose from more texts
             ...findAll(script, /\btext\(([^)]+)\)/g).flatMap((code) => findAll(code, /"([^"]+)"/g)),
             // Some calls get their text from a variable, so every string that names a text counts
-            ...findAll(script, /"([^"]*)"/g).filter((string) => known.has(string))
+            ...findAll(script, /"((?:[^"\\\n]|\\.)*)"/g).filter((string) => known.has(string))
         ]);
 
         assert.deepEqual(new Set(Object.keys(languages[LANGUAGES.indexOf(name)]["default"])), used);

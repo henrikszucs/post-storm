@@ -40,15 +40,7 @@
                 </nav>
                 <ul class="list border" id="jobs"></ul>
                 <p class="center-align" data-text="jobs-empty"></p>
-                <nav class="center-align" id="jobs-pages">
-                    <button class="circle transparent" data-label="page-previous">
-                        <i>chevron_left</i>
-                    </button>
-                    <span></span>
-                    <button class="circle transparent" data-label="page-next">
-                        <i>chevron_right</i>
-                    </button>
-                </nav>
+                <nav class="center-align" id="jobs-pages"></nav>
             </div>
 
             <div class="page" id="job">
@@ -93,9 +85,45 @@
                             <ul class="list border" id="senders"></ul>
                             <p class="center-align" data-text="connections-empty"></p>
                         </div>
-                        <div class="page" id="job-recipients">
-                            <h6 data-text="recipients"></h6>
-                            <p data-text="step-empty"></p>
+                        <div class="page empty" id="job-recipients">
+                            <nav>
+                                <h6 class="max" data-text="recipients"></h6>
+                                <label class="button">
+                                    <i>folder_open</i>
+                                    <span data-text="recipients-open"></span>
+                                    <input type="file" id="recipients-file" accept=".csv,.txt">
+                                </label>
+                            </nav>
+                            <nav class="wrap" id="recipients-tools">
+                                <div class="field label border suffix small-width">
+                                    <select id="recipients-email"></select>
+                                    <label data-text="recipients-email"></label>
+                                    <i>arrow_drop_down</i>
+                                </div>
+                                <label class="checkbox">
+                                    <input type="checkbox" id="recipients-header">
+                                    <span data-text="recipients-header"></span>
+                                </label>
+                                <div class="max"></div>
+                                <button class="border" id="recipients-clean">
+                                    <i>cleaning_services</i>
+                                    <span data-text="recipients-clean"></span>
+                                    <span class="count"></span>
+                                </button>
+                                <button class="border" id="recipients-deduplicate">
+                                    <i>content_copy</i>
+                                    <span data-text="recipients-deduplicate"></span>
+                                    <span class="count"></span>
+                                </button>
+                            </nav>
+                            <div class="scroll">
+                                <table class="border" id="recipients">
+                                    <thead></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                            <p class="center-align" data-text="recipients-empty"></p>
+                            <nav class="center-align" id="recipients-pages"></nav>
                         </div>
                         <div class="page" id="job-message">
                             <h6 data-text="message"></h6>
@@ -260,6 +288,21 @@
             </div>
         </dialog>
 
+        <template id="pager">
+            <button class="circle transparent" data-label="page-first">
+                <i>first_page</i>
+            </button>
+            <button class="circle transparent" data-label="page-previous">
+                <i>chevron_left</i>
+            </button>
+            <span></span>
+            <button class="circle transparent" data-label="page-next">
+                <i>chevron_right</i>
+            </button>
+            <button class="circle transparent" data-label="page-last">
+                <i>last_page</i>
+            </button>
+        </template>
         <template id="job-row">
             <li>
                 <label class="checkbox">

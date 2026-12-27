@@ -5,7 +5,7 @@ const TABLE = "jobs";
 
 export const PAGE_SIZE = 10;
 
-export const saveJob = (job) => write(TABLE, (table) => idb.RowSet(table, [[job["id"], job]]));
+export const saveJob = (job) => write([TABLE], (table) => idb.RowSet(table, [[job["id"], job]]));
 
 export const createJob = async (name) => {
     const job = {
@@ -18,7 +18,10 @@ export const createJob = async (name) => {
     return job;
 };
 
-export const deleteJobs = (ids) => write(TABLE, (table) => idb.RowDel(table, ids));
+export const deleteJobs = (ids) => write([TABLE, "recipients"], (jobs, recipients) => Promise.all([
+    idb.RowDel(jobs, ids),
+    idb.RowDel(recipients, ids)
+]));
 
 // Loads one page of the jobs, the newest ones are on the first page
 export const loadJobs = async (page) => {

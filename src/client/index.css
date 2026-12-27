@@ -3,6 +3,11 @@
     display: none !important;
 }
 
+/* The page would move sideways when only some of its parts need a scrollbar */
+html {
+    scrollbar-gutter: stable;
+}
+
 /* Beer CSS makes a side navigation for a whole page, beside a part of a page it is as big as its items */
 .row > nav.left {
     flex: none;
@@ -11,7 +16,7 @@
     padding: 0;
 }
 
-/* The color input is invisible, so its button has to show when it is focused */
+/* These buttons have an invisible input, so they have to show when it is focused */
 .button:has(> :focus-visible) {
     outline: .125rem solid var(--primary);
     outline-offset: .25rem;
@@ -45,12 +50,37 @@ h6 {
 }
 
 /* The buttons stay visible while a long list is scrolled */
-#job-list > nav, nav:has(> #job-next) {
+#job-list > nav, #recipients-pages, nav:has(> #job-next) {
     position: sticky;
     inset-block: 0;
     z-index: 2;
     padding-block: .5rem;
     background-color: var(--surface);
+}
+
+/* These are above the buttons of the steps */
+#recipients-pages {
+    inset-block-end: 3.5rem;
+}
+
+/* Only a loaded list has something to show and to change */
+.empty > :is(#recipients-tools, .scroll), :not(.empty) > .scroll + p {
+    display: none;
+}
+
+/* A wide table scrolls in its own place instead of making the page wider */
+#job .row > .max {
+    min-inline-size: 0;
+}
+
+/* Every row is one line, also when a cell has a long text */
+#recipients :is(th, td) {
+    max-inline-size: 20rem;
+    padding-block: .25rem;
+    border-color: var(--outline-variant);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* As high as the navigation beside it, so the buttons do not move between short steps */
@@ -71,4 +101,9 @@ h6 {
 /* A long name would push the buttons out of the window */
 .user, .server, .details, .name {
     overflow-wrap: anywhere;
+}
+
+/* What is deleted can be a list with one address on each line */
+#delete .name {
+    white-space: pre-line;
 }
