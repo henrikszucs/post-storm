@@ -2,7 +2,13 @@
 const assert = require("node:assert/strict");
 const net = require("node:net");
 const test = require("node:test");
-const { testConnection } = require("../src/electron/mail.js");
+const { PROVIDER_PORTS, testConnection } = require("../src/electron/mail.js");
+
+test("the ports of big providers are known", () => {
+    assert.equal(PROVIDER_PORTS.get("smtp.gmail.com"), 465);
+    assert.equal(PROVIDER_PORTS.get("smtp-mail.outlook.com"), 587);
+    assert.equal(PROVIDER_PORTS.get("smtp.office365.com"), 587);
+});
 
 test("a password is never sent without encryption", async (t) => {
     let received = "";

@@ -148,8 +148,12 @@
                     </form>
 
                     <div class="page" id="settings-connections">
-                        <nav>
-                            <h6 class="max" data-text="connections"></h6>
+                        <nav class="wrap right-align">
+                            <h6 class="max left-align" data-text="connections"></h6>
+                            <button class="border" id="connection-test-all">
+                                <i>network_check</i>
+                                <span data-text="test-all"></span>
+                            </button>
                             <button id="connection-add">
                                 <i>add</i>
                                 <span data-text="add"></span>
@@ -211,7 +215,7 @@
                     <div class="s6 field label border suffix">
                         <input type="password" name="password">
                         <label data-text="password"></label>
-                        <i>visibility</i>
+                        <i class="front">visibility</i>
                         <output id="password-saved" data-text="password-saved" hidden></output>
                     </div>
                     <div class="s12 field label border">

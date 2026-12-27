@@ -45,6 +45,7 @@ export default {
     "password-saved": "Leave it empty to keep the saved password.",
     "from": "Sender",
     "connection-saved": "Connection saved.",
+    "test-all": "Test all",
     "test-running": "Testing…",
     "test-success": "Connected successfully.",
     "test-failed": "Could not connect.",

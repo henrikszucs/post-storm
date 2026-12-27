@@ -1,5 +1,9 @@
 "use strict";
 const nodemailer = require("nodemailer");
+const services = require("nodemailer/lib/well-known/services.json");
+
+// The port that a known provider gives for its server
+const PROVIDER_PORTS = new Map(Object.values(services).map(({ host, port }) => [host, port]));
 
 // By default it would take minutes to notice that a server does not answer
 const TIMEOUT = 10000;
@@ -23,4 +27,4 @@ const testConnection = async ({ host, port, user, password }) => {
     await transport.verify();
 };
 
-module.exports = { testConnection };
+module.exports = { PROVIDER_PORTS, testConnection };

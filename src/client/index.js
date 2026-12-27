@@ -82,12 +82,15 @@ const setupAppearance = async (settings) => {
     }
 };
 
-const setupConnections = (settings) => {
+const setupConnections = (settings, providerPorts) => {
+    const settingsDialog = document.getElementById("settings");
+    const page = document.getElementById("settings-connections");
     const list = document.getElementById("connections");
     const template = document.getElementById("connection-row");
     const dialog = document.getElementById("connection");
     const form = dialog.querySelector("form");
     const { host, port, user, password, from } = form.elements;
+    const passwordEye = form.querySelector("i");
     const deleteDialog = document.getElementById("connection-delete");
     let connections = settings["connections"];
     // What the form is open for, both are null for a new connection
@@ -119,10 +122,21 @@ const setupConnections = (settings) => {
         button.disabled = false;
     };
 
+    const testAll = () => {
+        // The button of a running test is disabled, so it is not started again
+        for (const button of list.querySelectorAll("[name=test]")) {
+            button.click();
+        }
+    };
+
     const openForm = (connection, row) => {
         edited = { "connection": connection, "row": row };
         setText(dialog.querySelector("h5"), connection === null ? "connection-new" : "connection-edit");
         form.reset();
+        // The next password would also be readable while it is typed
+        if (password.type === "text") {
+            passwordEye.click();
+        }
         if (connection !== null) {
             host.value = connection["host"];
             port.value = connection["port"];
@@ -170,6 +184,23 @@ const setupConnections = (settings) => {
 
     list.append(...connections.map(createRow));
     document.getElementById("connection-add").addEventListener("click", () => openForm(null, null));
+    document.getElementById("connection-test-all").addEventListener("click", testAll);
+    // The list is also tested every time when it is shown, from the menu or by opening the settings on its page
+    const observer = new MutationObserver(() => {
+        if (settingsDialog.open && page.classList.contains("active")) {
+            testAll();
+        }
+    });
+    observer.observe(settingsDialog, { "attributeFilter": ["open"] });
+    observer.observe(page, { "attributeFilter": ["class"] });
+    host.addEventListener("change", () => {
+        const providerPort = providerPorts.get(host.value.trim().toLowerCase());
+        if (providerPort !== undefined) {
+            port.value = providerPort;
+            // It could have a message about its earlier value
+            port.setCustomValidity("");
+        }
+    });
     // The browser would write these in the language of the system
     form.addEventListener("invalid", ({ target }) => {
         target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : "error-port"));
@@ -212,7 +243,7 @@ const start = async () => {
     } catch (error) {
         showError(text("error-load"), error);
     }
-    setupConnections(settings);
+    setupConnections(settings, await electron.getProviderPorts());
     await setupAppearance(settings);
     document.getElementById("version").textContent = await electron.getVersion();
 };

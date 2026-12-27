@@ -45,6 +45,7 @@ export default {
     "password-saved": "Üresen hagyva a mentett jelszó megmarad.",
     "from": "Feladó",
     "connection-saved": "Kapcsolat elmentve.",
+    "test-all": "Összes tesztelése",
     "test-running": "Tesztelés folyamatban…",
     "test-success": "Sikeres csatlakozás.",
     "test-failed": "Nem lehet csatlakozni.",
