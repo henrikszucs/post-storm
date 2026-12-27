@@ -85,6 +85,21 @@ h6 {
     white-space: nowrap;
 }
 
+/* The buttons of the rows stay visible while a wide table is scrolled */
+#recipients :is(th, td):last-child {
+    position: sticky;
+    inset-inline-end: 0;
+    overflow: visible;
+    background-color: var(--surface);
+    text-align: end;
+}
+
+/* The names of the columns can be longer than their fields */
+#recipient label > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* As high as the navigation beside it, so the buttons do not move between short steps */
 #job .page {
     min-block-size: 14rem;
@@ -202,7 +217,7 @@ h6 {
 
 #letter-text {
     box-sizing: border-box;
-    min-block-size: max(12rem, 100dvh - 25rem);
+    min-block-size: max(11rem, 100dvh - 29.5rem);
     margin-block: .5rem;
     padding: 1rem;
     border: .0625rem solid var(--outline);
@@ -238,6 +253,6 @@ h6 {
 }
 
 /* What is deleted can be a list with one address on each line */
-#delete .name {
+#confirm .name {
     white-space: pre-line;
 }

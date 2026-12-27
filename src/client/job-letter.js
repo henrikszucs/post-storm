@@ -24,6 +24,7 @@ const readParts = (root) => {
 // The step of a job where its message is written, returns the functions that show the message and the placeholders
 export const setupLetter = () => {
     const subject = document.getElementById("letter-subject");
+    const priority = document.getElementById("letter-priority");
     const root = document.getElementById("letter-text");
     const menu = document.getElementById("placeholders");
     const template = document.getElementById("placeholder-row");
@@ -40,7 +41,7 @@ export const setupLetter = () => {
             return;
         }
         // Every change is saved while typing, but only the last one when the earlier ones are not written yet
-        pending.set(jobId, { "subject": subject.value, "html": editor.read() });
+        pending.set(jobId, { "subject": subject.value, "html": editor.read(), "priority": priority.value });
         if (isSaving) {
             return;
         }
@@ -108,9 +109,17 @@ export const setupLetter = () => {
     };
     const editor = setupEditor(change);
     subject.addEventListener("input", change);
+    priority.addEventListener("change", save);
+    // The last change can still wait for an earlier one when the window is closed
+    addEventListener("beforeunload", () => {
+        for (const [id, letter] of pending) {
+            saveLetter(id, letter);
+        }
+    });
 
     const show = (letter) => {
         subject.value = letter["subject"];
+        priority.value = letter["priority"];
         editor.show(letter["html"]);
         showPlaceholders();
     };

@@ -2,7 +2,7 @@ import { openDatabase } from "./database.js";
 import { setupJobList } from "./job-list.js";
 import { setupJobPage } from "./job-page.js";
 import { setLanguage, setText, text, translate } from "./language.js";
-import { confirmDelete, showError, showMessage } from "./messages.js";
+import { confirmAction, showError, showMessage } from "./messages.js";
 import { DEFAULT_SETTINGS, DEFAULT_SPEED, loadSettings, saveSetting } from "./settings.js";
 
 // Every other error of a test is test-failed
@@ -142,7 +142,7 @@ const setupConnections = (settings, providerPorts) => {
     };
 
     const deleteConnection = async (connection, row) => {
-        if (!await confirmDelete("connection-delete", "connection-delete-question", connection["user"])) {
+        if (!await confirmAction("connection-delete", "connection-delete-question", connection["user"])) {
             return;
         }
         try {

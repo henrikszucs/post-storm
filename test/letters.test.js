@@ -11,10 +11,14 @@ test("the message is stored for each job and deleted together with it", async ()
     const { id } = await createJob("Job");
     assert.deepEqual(await loadLetter(id), EMPTY_LETTER);
 
-    const letter = { "subject": "Hello", "html": "<div>Dear <b>{Name}</b></div>" };
+    const letter = { "subject": "Hello", "html": "<div>Dear <b>{Name}</b></div>", "priority": "high" };
     await saveLetter(id, letter);
     await saveLetter(1, { ...letter, "subject": "Other" });
     assert.deepEqual(await loadLetter(id), letter);
+
+    const { priority, ...earlier } = letter;
+    await saveLetter(id, earlier);
+    assert.deepEqual(await loadLetter(id), { ...earlier, "priority": "normal" });
 
     await deleteJobs([id]);
     assert.deepEqual(await loadLetter(id), EMPTY_LETTER);

@@ -25,6 +25,13 @@ export const translate = (root) => {
 
 export const formatDate = (time) => new Date(time).toLocaleString(language, { "dateStyle": "medium", "timeStyle": "short" });
 
+// The size of files, rounded up so that only an empty one is zero
+export const formatSize = (bytes) => {
+    const kilobytes = Math.ceil(bytes / 1024);
+    const [size, unit] = kilobytes < 1024 ? [kilobytes, "kilobyte"] : [bytes / 1024 / 1024, "megabyte"];
+    return new Intl.NumberFormat(language, { "style": "unit", "unit": unit, "maximumFractionDigits": 1 }).format(size);
+};
+
 // Changes the text of an element, which also follows the language later
 export const setText = (element, key) => {
     element.dataset["text"] = key;

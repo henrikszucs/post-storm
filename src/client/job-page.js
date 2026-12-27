@@ -1,3 +1,4 @@
+import { setupAttachments } from "./job-attachments.js";
 import { setupLetter } from "./job-letter.js";
 import { setupRecipients } from "./job-recipients.js";
 import { saveJob } from "./jobs.js";
@@ -13,6 +14,7 @@ export const setupJobPage = (settings, showJobs) => {
     const steps = Array.from(document.querySelectorAll("#job nav.left a"), (link) => link.dataset["ui"]);
     const { showLetter, setRecipients } = setupLetter();
     const showRecipients = setupRecipients(setRecipients);
+    const showAttachments = setupAttachments();
     let job = { "senders": [] };
     let oldName = "";
 
@@ -83,6 +85,7 @@ export const setupJobPage = (settings, showJobs) => {
         showSenders();
         showRecipients(job);
         showLetter(job);
+        showAttachments(job);
         showStep(steps[0]);
         ui("#job");
         if (isNew) {

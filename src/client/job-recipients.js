@@ -1,6 +1,7 @@
-import { text } from "./language.js";
-import { confirmDelete, showError, showMessage } from "./messages.js";
+import { text, translate } from "./language.js";
+import { confirmAction, showError, showMessage } from "./messages.js";
 import { setupPager } from "./pager.js";
+import { editRecipient } from "./recipient-form.js";
 import { EMPTY_RECIPIENTS, findDuplicates, findInvalid, isEmail, loadRecipients, readRecipients, saveRecipients } from "./recipients.js";
 
 const PAGE_SIZE = 10;
@@ -11,10 +12,12 @@ const MAX_LISTED = 10;
 // The other steps get the recipients every time when they change.
 export const setupRecipients = (onChange) => {
     const step = document.getElementById("job-recipients");
+    const addButton = document.getElementById("recipient-add");
     const file = document.getElementById("recipients-file");
     const emailColumn = document.getElementById("recipients-email");
     const hasHeader = document.getElementById("recipients-header");
     const table = document.getElementById("recipients");
+    const template = document.getElementById("recipient-tools");
     const filters = [{
         "button": document.getElementById("recipients-clean"),
         "find": findInvalid,
@@ -29,6 +32,10 @@ export const setupRecipients = (onChange) => {
     let jobId = null;
     let recipients = EMPTY_RECIPIENTS;
     let page = 0;
+
+    const getColumnNames = ({ header, rows }) => (header ?? rows[0] ?? []).map((cell, column) => (
+        header !== null && cell !== "" ? cell : text("recipients-column").replace("%", column + 1)
+    ));
 
     const createRow = (tag, cells) => {
         const row = document.createElement("tr");
@@ -48,6 +55,11 @@ export const setupRecipients = (onChange) => {
         table.tBodies[0].replaceChildren(...shown.map((cells) => {
             const row = createRow("td", cells);
             row.classList.toggle("error-text", !isEmail(cells[recipients["emailColumn"]]));
+            const tools = template.content.cloneNode(true);
+            tools.querySelector("[name=edit]").addEventListener("click", () => edit(cells));
+            tools.querySelector("[name=delete]").addEventListener("click", () => remove(cells));
+            translate(tools);
+            row.append(tools);
             return row;
         }));
         showPager(page, PAGE_SIZE, rows.length);
@@ -55,15 +67,13 @@ export const setupRecipients = (onChange) => {
     const showPager = setupPager(document.getElementById("recipients-pages"), showPage);
 
     const show = () => {
-        const { header, rows } = recipients;
-        const names = (header ?? rows[0] ?? []).map((cell, column) => (
-            header !== null && cell !== "" ? cell : text("recipients-column").replace("%", column + 1)
-        ));
+        const names = getColumnNames(recipients);
         step.classList.toggle("empty", names.length === 0);
         emailColumn.replaceChildren(...names.map((name, column) => new Option(name, column)));
         emailColumn.value = recipients["emailColumn"];
-        hasHeader.checked = header !== null;
-        table.tHead.replaceChildren(createRow("th", names));
+        hasHeader.checked = recipients["header"] !== null;
+        // The last column has the buttons of the rows
+        table.tHead.replaceChildren(createRow("th", [...names, ""]));
         for (const { button, find } of filters) {
             const { length } = find(recipients);
             button.disabled = length === 0;
@@ -83,16 +93,53 @@ export const setupRecipients = (onChange) => {
         }
     };
 
+    const edit = async (cells) => {
+        const edited = await editRecipient("recipient-edit", getColumnNames(recipients), recipients["emailColumn"], cells);
+        if (edited !== null) {
+            change({ "rows": recipients["rows"].map((row) => row === cells ? edited : row), "isEdited": true });
+        }
+    };
+
+    const remove = async (cells) => {
+        const name = cells[recipients["emailColumn"]] || cells.filter(Boolean).join(", ");
+        if (await confirmAction("recipient-delete", "recipient-delete-question", name)) {
+            change({ "rows": recipients["rows"].filter((row) => row !== cells), "isEdited": true });
+        }
+    };
+
+    // A file can be read again, but what was done by hand would be lost
+    const canReplace = (fileName) => (
+        !recipients["isEdited"] || recipients["rows"].length === 0
+        || confirmAction("recipients-open", "recipients-replace-question", fileName, "replace")
+    );
+
+    addButton.addEventListener("click", async () => {
+        // The first recipient of an empty list also gives the columns
+        const { header, emailColumn, rows } = getColumnNames(recipients).length > 0 ? recipients : {
+            "header": [text("recipient-name"), text("recipient-email")],
+            "emailColumn": 1,
+            "rows": []
+        };
+        const names = getColumnNames({ "header": header, "rows": rows });
+        const added = await editRecipient("recipient-new", names, emailColumn, names.map(() => ""));
+        if (added !== null) {
+            // It is at the end of the last page
+            page = Infinity;
+            change({ "header": header, "emailColumn": emailColumn, "rows": [...rows, added], "isEdited": true });
+            table.tBodies[0].lastElementChild.scrollIntoView({ "block": "nearest" });
+        }
+    });
     file.addEventListener("change", async () => {
         const openedFor = jobId;
+        const [opened] = file.files;
         try {
-            const loaded = readRecipients(new Uint8Array(await file.files[0].arrayBuffer()));
+            const loaded = readRecipients(new Uint8Array(await opened.arrayBuffer()));
             if (loaded === null) {
                 showMessage(text("error-no-email"));
-            } else if (openedFor === jobId) {
+            } else if (openedFor === jobId && await canReplace(opened.name)) {
                 // Another job can be opened while a big file is read
                 page = 0;
-                await change(loaded);
+                await change({ ...loaded, "isEdited": false });
             }
         } catch (error) {
             showError(text("error-open-file"), error);
@@ -111,7 +158,7 @@ export const setupRecipients = (onChange) => {
             const emails = found.map((row) => row[recipients["emailColumn"]]).filter(Boolean);
             const listed = emails.length > MAX_LISTED ? [...emails.slice(0, MAX_LISTED), "…"] : emails;
             const count = `${found.length} ${text("recipients-count")}`;
-            if (await confirmDelete(title, question, [count, ...listed].join("\n"))) {
+            if (await confirmAction(title, question, [count, ...listed].join("\n"))) {
                 const removed = new Set(found);
                 await change({ "rows": recipients["rows"].filter((row) => !removed.has(row)) });
             }
@@ -124,12 +171,15 @@ export const setupRecipients = (onChange) => {
         jobId = job["id"];
         recipients = EMPTY_RECIPIENTS;
         page = 0;
+        // A new recipient would replace the list that is not loaded yet
+        step.inert = true;
         show();
         try {
             const loaded = await loadRecipients(job["id"]);
             // Another job can be opened while a long list is loaded
             if (jobId === job["id"]) {
                 recipients = loaded;
+                step.inert = false;
                 show();
             }
         } catch (error) {

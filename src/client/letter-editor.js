@@ -197,7 +197,8 @@ export const setupEditor = (onInput) => {
     });
     step.addEventListener("click", ({ target }) => {
         const button = target.closest("button[name]");
-        if (button !== null) {
+        // The attachments also have buttons
+        if (button !== null && button.name in run) {
             runTool(button);
         }
     });
@@ -233,11 +234,6 @@ export const setupEditor = (onInput) => {
         editor.addDetectedLinks(detail["fragment"], detail["fragment"]);
     });
     editor.addEventListener("pasteImage", () => showMessage(text("letter-no-images")));
-    editor.addEventListener("drop", ({ dataTransfer }) => {
-        if (Array.from(dataTransfer.files).some(({ type }) => type.startsWith("image/"))) {
-            showMessage(text("letter-no-images"));
-        }
-    });
 
     return {
         "show": (html) => {

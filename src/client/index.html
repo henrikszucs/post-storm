@@ -86,8 +86,12 @@
                             <p class="center-align" data-text="connections-empty"></p>
                         </div>
                         <div class="page empty" id="job-recipients">
-                            <nav>
-                                <h6 class="max" data-text="recipients"></h6>
+                            <nav class="wrap right-align">
+                                <h6 class="max left-align" data-text="recipients"></h6>
+                                <button class="border" id="recipient-add">
+                                    <i>add</i>
+                                    <span data-text="add"></span>
+                                </button>
                                 <label class="button">
                                     <i>folder_open</i>
                                     <span data-text="recipients-open"></span>
@@ -137,6 +141,15 @@
                                     <i>data_object</i>
                                     <div class="tooltip bottom" data-text="placeholder"></div>
                                 </button>
+                                <div class="field label border suffix small-width">
+                                    <select id="letter-priority">
+                                        <option value="high" data-text="priority-high"></option>
+                                        <option value="normal" data-text="priority-normal"></option>
+                                        <option value="low" data-text="priority-low"></option>
+                                    </select>
+                                    <label data-text="priority"></label>
+                                    <i>arrow_drop_down</i>
+                                </div>
                             </nav>
                             <nav class="wrap no-space" id="letter-tools" role="toolbar" focusgroup="toolbar wrap">
                                 <button class="border" popovertarget="placeholders">
@@ -210,6 +223,16 @@
                             </nav>
                             <div id="letter-text" role="textbox" aria-multiline="true" data-label="letter"></div>
                             <p class="error-text" id="letter-wrong"><span data-text="placeholders-wrong"></span> <span class="names"></span></p>
+                            <nav class="wrap right-align">
+                                <h6 class="max left-align" data-text="attachments"></h6>
+                                <span id="attachments-size"></span>
+                                <label class="button border">
+                                    <i>attach_file</i>
+                                    <span data-text="attachments-add"></span>
+                                    <input type="file" id="attachments-file" multiple>
+                                </label>
+                            </nav>
+                            <ul class="list border" id="attachments"></ul>
 
                             <menu popover id="placeholders">
                                 <p data-text="placeholders-empty"></p>
@@ -444,11 +467,48 @@
             </li>
         </template>
 
+        <template id="recipient-tools">
+            <td>
+                <button class="circle transparent small" name="edit" data-label="edit">
+                    <i>edit</i>
+                    <div class="tooltip left" data-text="edit"></div>
+                </button>
+                <button class="circle transparent small" name="delete" data-label="delete">
+                    <i>delete</i>
+                    <div class="tooltip left" data-text="delete"></div>
+                </button>
+            </td>
+        </template>
+
+        <template id="recipient-field">
+            <div class="s6 field label border">
+                <input type="text" placeholder=" ">
+                <label><span></span></label>
+            </div>
+        </template>
+
         <template id="placeholder-row">
             <li>
                 <button>
                     <span class="max"></span>
                     <span class="example"></span>
+                </button>
+            </li>
+        </template>
+
+        <template id="attachment-row">
+            <li>
+                <div class="max wrap">
+                    <div class="name"></div>
+                    <div class="size small-text"></div>
+                </div>
+                <button class="circle transparent" name="rename" data-label="rename">
+                    <i>edit</i>
+                    <div class="tooltip" data-text="rename"></div>
+                </button>
+                <button class="circle transparent" name="delete" data-label="delete">
+                    <i>delete</i>
+                    <div class="tooltip" data-text="delete"></div>
                 </button>
             </li>
         </template>
@@ -529,6 +589,34 @@
             </form>
         </dialog>
 
+        <dialog id="recipient" class="large-width">
+            <h5></h5>
+            <form method="dialog">
+                <div class="grid"></div>
+                <nav class="right-align">
+                    <button type="button" class="border" commandfor="recipient" command="close" data-text="cancel"></button>
+                    <button value="save" data-text="save"></button>
+                </nav>
+            </form>
+        </dialog>
+
+        <dialog id="attachment" class="large-width">
+            <h5 data-text="attachment-rename"></h5>
+            <form method="dialog">
+                <nav>
+                    <div class="max field label border">
+                        <input type="text">
+                        <label data-text="attachment-name"></label>
+                    </div>
+                    <span class="extension"></span>
+                </nav>
+                <nav class="right-align">
+                    <button type="button" class="border" commandfor="attachment" command="close" data-text="cancel"></button>
+                    <button value="save" data-text="save"></button>
+                </nav>
+            </form>
+        </dialog>
+
         <dialog id="link">
             <h5 data-text="link"></h5>
             <form>
@@ -549,14 +637,14 @@
             </form>
         </dialog>
 
-        <dialog id="delete">
+        <dialog id="confirm">
             <h5></h5>
             <p></p>
             <p class="name bold"></p>
             <form method="dialog">
                 <nav class="right-align">
                     <button class="border" data-text="cancel"></button>
-                    <button value="delete" data-text="delete"></button>
+                    <button value="yes"></button>
                 </nav>
             </form>
         </dialog>
