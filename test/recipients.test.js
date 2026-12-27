@@ -3,9 +3,9 @@ require("fake-indexeddb/auto");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
-const read = async (text) => {
+const read = async (text, hasHeader) => {
     const { readRecipients } = await import("../src/client/recipients.js");
-    return readRecipients(Buffer.from(text));
+    return readRecipients(text, hasHeader);
 };
 
 test("only real email addresses are valid", async () => {
@@ -39,7 +39,46 @@ test("rows are as wide as the widest one, empty columns are left out", async () 
     });
 });
 
-test("a file without any email address is refused", async () => {
+test("the user can tell whether a CSV has a header", async () => {
+    assert.deepEqual(await read("1;a@b.hu\n2;c@b.hu", true), { "header": ["1", "a@b.hu"], "emailColumn": 1, "rows": [["2", "c@b.hu"]] });
+    assert.deepEqual(await read("Name;Email\nAnna;a@b.hu", false), { "header": null, "emailColumn": 1, "rows": [["Name", "Email"], ["Anna", "a@b.hu"]] });
+    // The addresses of the header are not recipients
+    assert.equal((await read("x@b.hu;y@b.hu;z\n;;a@b.hu", true))["emailColumn"], 2);
+    assert.equal(await read("a@b.hu", true), null);
+});
+
+test("a text that starts with an email address has no header", async () => {
+    const { startsWithHeader } = await import("../src/client/recipients.js");
+
+    for (const text of ["", "Name;Email\nAnna;a@b.hu", "\n\nEmail\na@b.hu", "sep=;\nName;Email", "Name\tE-mail\na\ta@b.hu", "Name;a@", "@"]) {
+        assert.equal(startsWithHeader(text), true, text);
+    }
+    for (const text of ["a@b.hu", "\r\n \n a@b.hu", "Anna;a@b.hu\nName;Email", "\ta@b.hu", "sep=,\r\na@b.hu,Anna", "Anna <a@b.hu>, Jani <j@b.hu>", "\"Kiss, Anna\",\"a@b.hu\""]) {
+        assert.equal(startsWithHeader(text), false, text);
+    }
+});
+
+test("only the email addresses of a text are read when it has no header", async () => {
+    const { readEmails } = await import("../src/client/recipients.js");
+    const getEmails = (text) => {
+        const { header, emailColumn, rows } = readEmails(text, "Email");
+        assert.deepEqual([header, emailColumn], [["Email"], 0]);
+        return rows.map(([email]) => email);
+    };
+
+    const expected = ["a@b.hu", "c@b.hu", "d@b.hu"];
+    for (const text of ["a@b.hu\nc@b.hu\nd@b.hu", "\r\na@b.hu \r\n\r\n c@b.hu\r\nd@b.hu\r\n", "a@b.hu, c@b.hu; d@b.hu", "a@b.hu c@b.hu\td@b.hu|", "Anna;a@b.hu;Pécs\n;;;\nCili;c@b.hu\nDani;d@b.hu;", "\"Kiss, Anna\" <a@b.hu>, Cili (c@b.hu), <mailto:d@b.hu>", "sep=;\na@b.hu;c@b.hu\nd@b.hu", "\u202Aa@b.hu\u202C\nc@b.hu\u200B\n\uFEFFd@b.hu"]) {
+        assert.deepEqual(getEmails(text), expected, text);
+    }
+    // What is wrong stays in the list, so it can be corrected
+    assert.deepEqual(getEmails("a@b.hu\nKiss Anna; Pécs \njani@\nc@@b.hu;d@b.hu"), ["a@b.hu", "Kiss Anna; Pécs", "jani@", "c@@b.hu", "d@b.hu"]);
+
+    for (const text of ["", " \n;;\n", "Name;Email", "Anna;anna@\nJani"]) {
+        assert.equal(readEmails(text, "Email"), null, text);
+    }
+});
+
+test("a text without any email address is refused", async () => {
     for (const text of ["", "\n\n", "Name;Email", "Anna;anna@\nJani;", "PK\u0003\u0004\u0000\u0000binary"]) {
         assert.equal(await read(text), null, text);
     }

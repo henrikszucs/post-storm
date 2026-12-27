@@ -92,6 +92,10 @@
                                     <i>add</i>
                                     <span data-text="add"></span>
                                 </button>
+                                <button class="border" id="recipients-paste">
+                                    <i>content_paste</i>
+                                    <span data-text="recipients-text"></span>
+                                </button>
                                 <label class="button">
                                     <i>folder_open</i>
                                     <span data-text="recipients-open"></span>
@@ -299,7 +303,7 @@
                     <i>close</i>
                 </button>
             </nav>
-            <div class="row top-align large-space">
+            <div class="row no-space">
                 <nav class="left max transparent">
                     <a class="active" data-ui="#settings-appearance" tabindex="0">
                         <i>palette</i>
@@ -600,6 +604,29 @@
             </form>
         </dialog>
 
+        <dialog id="recipients-text" class="large-width">
+            <h5 data-text="recipients-text"></h5>
+            <form>
+                <div class="field label border">
+                    <textarea class="active" name="content" rows="8" spellcheck="false" autofocus></textarea>
+                    <label class="active" data-text="recipients"></label>
+                </div>
+                <nav>
+                    <div class="max">
+                        <div data-text="recipients-header"></div>
+                        <div class="small-text" data-text="recipients-text-note"></div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="header" data-label="recipients-header">
+                        <span></span>
+                    </label>
+                </nav>
+                <nav class="right-align">
+                    <button type="button" class="border" commandfor="recipients-text" command="close" data-text="cancel"></button>
+                    <button data-text="load"></button>
+                </nav>
+            </form>
+        </dialog>
         <dialog id="attachment" class="large-width">
             <h5 data-text="attachment-rename"></h5>
             <form method="dialog">

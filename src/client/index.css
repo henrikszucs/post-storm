@@ -29,15 +29,70 @@ html {
     color-scheme: dark;
 }
 
+/* Beer CSS only colors these under the mouse, but the browser does not always draw them again for that */
+body ::-webkit-scrollbar-thumb {
+    background: var(--outline-variant);
+}
+
+/* This is white between two scrollbars */
+body ::-webkit-scrollbar-corner {
+    background: none;
+}
+
 /* Beer CSS keeps a window hidden for a moment when it opens, so nothing in it could get the focus */
 dialog[open] {
     transition: opacity var(--speed3), transform var(--speed3);
+}
+
+/* A window is still visible for a moment while it closes, a double click would press its button again */
+dialog:not([open]) > * {
+    pointer-events: none;
 }
 
 /* Beer CSS only shows it behind a window that was opened with its own script */
 dialog:modal::backdrop {
     opacity: 1;
     visibility: visible;
+}
+
+/* The title and the close button stay in place, the navigation and the pages scroll separately */
+#settings {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+}
+
+#settings > nav {
+    padding: 1.5rem 1.5rem .5rem;
+}
+
+#settings > .row {
+    flex: 1;
+    margin: 0;
+    min-block-size: 0;
+}
+
+#settings > .row > *, #settings .page {
+    block-size: 100%;
+}
+
+/* The place of the scrollbar is always free, so nothing moves when it appears */
+#settings > .row > nav, #settings .page {
+    padding: .5rem .5rem 1.5rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    /* What gets the focus has a ring around it */
+    scroll-padding-block: .5rem;
+}
+
+#settings > .row > nav {
+    padding-inline-start: 1.5rem;
+}
+
+/* Only the window scrolls and not the page behind it, Beer CSS does this only on touch screens */
+body:has(dialog[open]) {
+    overflow: hidden;
 }
 
 /* Only an empty list needs the text after it, and it has nothing to test or to select */
@@ -98,6 +153,12 @@ h6 {
 #recipient label > span {
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* Every line is a row of the list. The size is the same with the thicker border of the focus. */
+#recipients-text textarea {
+    block-size: 13rem;
+    white-space: pre;
 }
 
 /* As high as the navigation beside it, so the buttons do not move between short steps */

@@ -1,7 +1,9 @@
+import { decode } from "./csv.js";
 import { text, translate } from "./language.js";
 import { confirmAction, showError, showMessage } from "./messages.js";
 import { setupPager } from "./pager.js";
 import { editRecipient } from "./recipient-form.js";
+import { setupRecipientsText } from "./recipients-text.js";
 import { EMPTY_RECIPIENTS, findDuplicates, findInvalid, isEmail, loadRecipients, readRecipients, saveRecipients } from "./recipients.js";
 
 const PAGE_SIZE = 10;
@@ -107,11 +109,21 @@ export const setupRecipients = (onChange) => {
         }
     };
 
-    // A file can be read again, but what was done by hand would be lost
-    const canReplace = (fileName) => (
-        !recipients["isEdited"] || recipients["rows"].length === 0
-        || confirmAction("recipients-open", "recipients-replace-question", fileName, "replace")
-    );
+    // Shows another list, returns whether the user agreed with it.
+    // A file can be read again, but a pasted text and what was done by hand would be lost.
+    const replace = async (title, name, loaded) => {
+        const isAccepted = !recipients["isEdited"] || recipients["rows"].length === 0
+            || await confirmAction(title, "recipients-replace-question", name, "replace");
+        if (isAccepted) {
+            page = 0;
+            change(loaded);
+        }
+        return isAccepted;
+    };
+    const openText = setupRecipientsText((loaded) => {
+        const count = `${loaded["rows"].length} ${text("recipients-count")}`;
+        return replace("recipients-text", count, { ...loaded, "isEdited": true });
+    });
 
     addButton.addEventListener("click", async () => {
         // The first recipient of an empty list also gives the columns
@@ -129,17 +141,17 @@ export const setupRecipients = (onChange) => {
             table.tBodies[0].lastElementChild.scrollIntoView({ "block": "nearest" });
         }
     });
+    document.getElementById("recipients-paste").addEventListener("click", openText);
     file.addEventListener("change", async () => {
         const openedFor = jobId;
         const [opened] = file.files;
         try {
-            const loaded = readRecipients(new Uint8Array(await opened.arrayBuffer()));
+            const loaded = readRecipients(decode(new Uint8Array(await opened.arrayBuffer())));
             if (loaded === null) {
                 showMessage(text("error-no-email"));
-            } else if (openedFor === jobId && await canReplace(opened.name)) {
+            } else if (openedFor === jobId) {
                 // Another job can be opened while a big file is read
-                page = 0;
-                await change({ ...loaded, "isEdited": false });
+                await replace("recipients-open", opened.name, { ...loaded, "isEdited": false });
             }
         } catch (error) {
             showError(text("error-open-file"), error);
