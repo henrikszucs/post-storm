@@ -63,9 +63,9 @@
                             <i>counter_2</i>
                             <span data-text="recipients"></span>
                         </a>
-                        <a data-ui="#job-message" tabindex="0">
+                        <a data-ui="#job-letter" tabindex="0">
                             <i>counter_3</i>
-                            <span data-text="message"></span>
+                            <span data-text="letter"></span>
                         </a>
                         <a data-ui="#job-status" tabindex="0">
                             <i>counter_4</i>
@@ -125,9 +125,133 @@
                             <p class="center-align" data-text="recipients-empty"></p>
                             <nav class="center-align" id="recipients-pages"></nav>
                         </div>
-                        <div class="page" id="job-message">
-                            <h6 data-text="message"></h6>
-                            <p data-text="step-empty"></p>
+                        <div class="page" id="job-letter">
+                            <h6 data-text="letter"></h6>
+                            <nav class="top-align">
+                                <div class="max field label border">
+                                    <input type="text" id="letter-subject">
+                                    <label data-text="subject"></label>
+                                    <output class="invalid"><span data-text="placeholders-wrong"></span> <span class="names"></span></output>
+                                </div>
+                                <button class="circle transparent large" popovertarget="placeholders" data-label="placeholder">
+                                    <i>data_object</i>
+                                    <div class="tooltip bottom" data-text="placeholder"></div>
+                                </button>
+                            </nav>
+                            <nav class="wrap no-space" id="letter-tools" role="toolbar" focusgroup="toolbar wrap">
+                                <button class="border" popovertarget="placeholders">
+                                    <i>data_object</i>
+                                    <span data-text="placeholder"></span>
+                                </button>
+                                <button class="circle transparent" name="undo" data-label="undo">
+                                    <i>undo</i>
+                                    <div class="tooltip bottom" data-text="undo"></div>
+                                </button>
+                                <button class="circle transparent" name="redo" data-label="redo">
+                                    <i>redo</i>
+                                    <div class="tooltip bottom" data-text="redo"></div>
+                                </button>
+                                <button class="circle transparent" popovertarget="letter-size" data-label="size">
+                                    <i>format_size</i>
+                                    <div class="tooltip bottom" data-text="size"></div>
+                                </button>
+                                <button class="circle transparent" name="format" value="B" data-label="bold">
+                                    <i>format_bold</i>
+                                    <div class="tooltip bottom" data-text="bold"></div>
+                                </button>
+                                <button class="circle transparent" name="format" value="I" data-label="italic">
+                                    <i>format_italic</i>
+                                    <div class="tooltip bottom" data-text="italic"></div>
+                                </button>
+                                <button class="circle transparent" name="format" value="U" data-label="underline">
+                                    <i>format_underlined</i>
+                                    <div class="tooltip bottom" data-text="underline"></div>
+                                </button>
+                                <button class="circle transparent" name="format" value="S" data-label="strikethrough">
+                                    <i>format_strikethrough</i>
+                                    <div class="tooltip bottom" data-text="strikethrough"></div>
+                                </button>
+                                <button class="circle transparent" popovertarget="letter-color" data-label="text-color">
+                                    <i>format_color_text</i>
+                                    <div class="tooltip bottom" data-text="text-color"></div>
+                                </button>
+                                <button class="circle transparent" popovertarget="letter-highlight" data-label="highlight">
+                                    <i>format_ink_highlighter</i>
+                                    <div class="tooltip bottom" data-text="highlight"></div>
+                                </button>
+                                <button class="circle transparent" name="align" value="" data-label="align-left">
+                                    <i>format_align_left</i>
+                                    <div class="tooltip bottom" data-text="align-left"></div>
+                                </button>
+                                <button class="circle transparent" name="align" value="center" data-label="align-center">
+                                    <i>format_align_center</i>
+                                    <div class="tooltip bottom" data-text="align-center"></div>
+                                </button>
+                                <button class="circle transparent" name="align" value="right" data-label="align-right">
+                                    <i>format_align_right</i>
+                                    <div class="tooltip bottom" data-text="align-right"></div>
+                                </button>
+                                <button class="circle transparent" name="list" value="UL" data-label="list-bullets">
+                                    <i>format_list_bulleted</i>
+                                    <div class="tooltip bottom" data-text="list-bullets"></div>
+                                </button>
+                                <button class="circle transparent" name="list" value="OL" data-label="list-numbers">
+                                    <i>format_list_numbered</i>
+                                    <div class="tooltip bottom" data-text="list-numbers"></div>
+                                </button>
+                                <button class="circle transparent" name="link" data-label="link">
+                                    <i>link</i>
+                                    <div class="tooltip bottom" data-text="link"></div>
+                                </button>
+                                <button class="circle transparent" name="clear" data-label="clear-format">
+                                    <i>format_clear</i>
+                                    <div class="tooltip bottom" data-text="clear-format"></div>
+                                </button>
+                            </nav>
+                            <div id="letter-text" role="textbox" aria-multiline="true" data-label="letter"></div>
+                            <p class="error-text" id="letter-wrong"><span data-text="placeholders-wrong"></span> <span class="names"></span></p>
+
+                            <menu popover id="placeholders">
+                                <p data-text="placeholders-empty"></p>
+                            </menu>
+                            <menu popover id="letter-size">
+                                <li><button name="size" value="12px" data-text="size-small"></button></li>
+                                <li><button name="size" value="" data-text="size-normal"></button></li>
+                                <li><button name="size" value="20px" data-text="size-large"></button></li>
+                                <li><button name="size" value="28px" data-text="size-huge"></button></li>
+                            </menu>
+                            <menu popover id="letter-color">
+                                <li class="colors"></li>
+                                <li>
+                                    <button name="color" value="">
+                                        <i>format_color_reset</i>
+                                        <span data-text="color-none"></span>
+                                    </button>
+                                </li>
+                                <li>
+                                    <label>
+                                        <i>palette</i>
+                                        <span data-text="color-custom"></span>
+                                        <input type="color" name="color">
+                                    </label>
+                                </li>
+                            </menu>
+                            <menu popover id="letter-highlight">
+                                <li class="colors"></li>
+                                <li>
+                                    <button name="highlight" value="">
+                                        <i>format_color_reset</i>
+                                        <span data-text="color-none"></span>
+                                    </button>
+                                </li>
+                                <li>
+                                    <label>
+                                        <i>palette</i>
+                                        <span data-text="color-custom"></span>
+                                        <input type="color" name="highlight">
+                                    </label>
+                                </li>
+                            </menu>
                         </div>
                         <div class="page" id="job-status">
                             <h6 data-text="status"></h6>
@@ -320,6 +444,15 @@
             </li>
         </template>
 
+        <template id="placeholder-row">
+            <li>
+                <button>
+                    <span class="max"></span>
+                    <span class="example"></span>
+                </button>
+            </li>
+        </template>
+
         <template id="sender-row">
             <li>
                 <label class="checkbox">
@@ -329,6 +462,7 @@
                 <div class="max wrap">
                     <div class="user"></div>
                     <div class="server small-text"></div>
+                    <div class="small-text"><span class="speed"></span> <span data-text="speed-unit"></span></div>
                 </div>
             </li>
         </template>
@@ -338,6 +472,7 @@
                 <div class="max wrap">
                     <div class="user"></div>
                     <div class="server small-text"></div>
+                    <div class="small-text"><span class="speed"></span> <span data-text="speed-unit"></span></div>
                     <div class="result" role="status"></div>
                     <div class="details small-text"></div>
                 </div>
@@ -378,13 +513,37 @@
                         <i class="front">visibility</i>
                         <output id="password-saved" data-text="password-saved" hidden></output>
                     </div>
-                    <div class="s12 field label border">
+                    <div class="s8 field label border">
                         <input type="text" name="from">
                         <label data-text="from"></label>
+                    </div>
+                    <div class="s4 field label border">
+                        <input type="number" name="speed" min="1" max="100000" required>
+                        <label data-text="speed"></label>
                     </div>
                 </div>
                 <nav class="right-align">
                     <button type="button" class="border" commandfor="connection" command="close" data-text="cancel"></button>
+                    <button data-text="save"></button>
+                </nav>
+            </form>
+        </dialog>
+
+        <dialog id="link">
+            <h5 data-text="link"></h5>
+            <form>
+                <div class="field label border">
+                    <input type="text" name="address" required autofocus>
+                    <label data-text="link-address"></label>
+                </div>
+                <div class="field label border">
+                    <input type="text" name="label">
+                    <label data-text="link-text"></label>
+                </div>
+                <nav class="right-align">
+                    <button type="button" class="border" name="remove" data-text="delete"></button>
+                    <div class="max"></div>
+                    <button type="button" class="border" commandfor="link" command="close" data-text="cancel"></button>
                     <button data-text="save"></button>
                 </nav>
             </form>

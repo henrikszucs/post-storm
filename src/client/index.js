@@ -3,7 +3,7 @@ import { setupJobList } from "./job-list.js";
 import { setupJobPage } from "./job-page.js";
 import { setLanguage, setText, text, translate } from "./language.js";
 import { confirmDelete, showError, showMessage } from "./messages.js";
-import { DEFAULT_SETTINGS, loadSettings, saveSetting } from "./settings.js";
+import { DEFAULT_SETTINGS, DEFAULT_SPEED, loadSettings, saveSetting } from "./settings.js";
 
 // Every other error of a test is test-failed
 const TEST_ERRORS = {
@@ -78,7 +78,7 @@ const setupConnections = (settings, providerPorts) => {
     const template = document.getElementById("connection-row");
     const dialog = document.getElementById("connection");
     const form = dialog.querySelector("form");
-    const { host, port, user, password, from } = form.elements;
+    const { host, port, user, password, from, speed } = form.elements;
     const passwordEye = form.querySelector("i");
     // What the form is open for, both are null for a new connection
     let edited = { "connection": null, "row": null };
@@ -129,6 +129,7 @@ const setupConnections = (settings, providerPorts) => {
             port.value = connection["port"];
             user.value = connection["user"];
             from.value = connection["from"];
+            speed.value = connection["speed"];
         }
         // The saved password is never shown, an empty field keeps it
         password.required = connection === null;
@@ -157,6 +158,7 @@ const setupConnections = (settings, providerPorts) => {
         const server = `${connection["host"]}:${connection["port"]}`;
         row.querySelector(".user").textContent = connection["user"];
         row.querySelector(".server").textContent = connection["from"] === "" ? server : `${server} – ${connection["from"]}`;
+        row.querySelector(".speed").textContent = connection["speed"];
         row.querySelector("[name=test]").addEventListener("click", () => testConnection(connection, row));
         row.querySelector("[name=edit]").addEventListener("click", () => openForm(connection, row));
         row.querySelector("[name=delete]").addEventListener("click", () => deleteConnection(connection, row));
@@ -164,6 +166,7 @@ const setupConnections = (settings, providerPorts) => {
         return row;
     };
 
+    speed.defaultValue = DEFAULT_SPEED;
     list.append(...settings["connections"].map(createRow));
     document.getElementById("connection-add").addEventListener("click", () => openForm(null, null));
     document.getElementById("connection-test-all").addEventListener("click", testAll);
@@ -185,7 +188,8 @@ const setupConnections = (settings, providerPorts) => {
     });
     // The browser would write these in the language of the system
     form.addEventListener("invalid", ({ target }) => {
-        target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : "error-port"));
+        const rangeError = target === port ? "error-port" : "error-speed";
+        target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : rangeError));
     }, true);
     form.addEventListener("input", ({ target }) => target.setCustomValidity(""));
     form.addEventListener("submit", async (event) => {
@@ -200,7 +204,8 @@ const setupConnections = (settings, providerPorts) => {
                 "port": port.valueAsNumber,
                 "user": user.value.trim(),
                 "password": password.value === "" ? connection["password"] : await electron.encrypt(password.value),
-                "from": from.value.trim()
+                "from": from.value.trim(),
+                "speed": speed.valueAsNumber
             };
             if (connection === null) {
                 await save([...settings["connections"], changed]);

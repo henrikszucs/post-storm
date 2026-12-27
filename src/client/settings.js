@@ -3,6 +3,9 @@ import { getTable, write } from "./database.js";
 
 const TABLE = "settings";
 
+// Messages in an hour, so one in every 5 seconds
+export const DEFAULT_SPEED = 720;
+
 export const DEFAULT_SETTINGS = {
     "mode": "auto",
     "color": "#4caf50",
@@ -24,5 +27,8 @@ export const loadSettings = async () => {
             idb.RowDel(table, ["connection"])
         ]));
     }
-    return { ...DEFAULT_SETTINGS, ...stored };
+    const settings = { ...DEFAULT_SETTINGS, ...stored };
+    // The connections of the earlier versions had no speed
+    settings["connections"] = settings["connections"].map((item) => ({ "speed": DEFAULT_SPEED, ...item }));
+    return settings;
 };

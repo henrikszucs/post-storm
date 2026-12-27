@@ -1,6 +1,7 @@
+import { setupLetter } from "./job-letter.js";
 import { setupRecipients } from "./job-recipients.js";
 import { saveJob } from "./jobs.js";
-import { text } from "./language.js";
+import { text, translate } from "./language.js";
 import { showError } from "./messages.js";
 
 // The page where the user goes through the steps of a job, returns the function that opens one
@@ -10,7 +11,8 @@ export const setupJobPage = (settings, showJobs) => {
     const senders = document.getElementById("senders");
     const template = document.getElementById("sender-row");
     const steps = Array.from(document.querySelectorAll("#job nav.left a"), (link) => link.dataset["ui"]);
-    const showRecipients = setupRecipients();
+    const { showLetter, setRecipients } = setupLetter();
+    const showRecipients = setupRecipients(setRecipients);
     let job = { "senders": [] };
     let oldName = "";
 
@@ -32,6 +34,8 @@ export const setupJobPage = (settings, showJobs) => {
             checkbox.ariaLabel = connection["user"];
             row.querySelector(".user").textContent = connection["user"];
             row.querySelector(".server").textContent = [connection["host"], connection["from"]].filter(Boolean).join(" – ");
+            row.querySelector(".speed").textContent = connection["speed"];
+            translate(row);
             return row;
         }));
     };
@@ -78,6 +82,7 @@ export const setupJobPage = (settings, showJobs) => {
         name.value = oldName;
         showSenders();
         showRecipients(job);
+        showLetter(job);
         showStep(steps[0]);
         ui("#job");
         if (isNew) {

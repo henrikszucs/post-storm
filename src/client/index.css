@@ -3,9 +3,11 @@
     display: none !important;
 }
 
-/* The page would move sideways when only some of its parts need a scrollbar */
 html {
+    /* The page would move sideways when only some of its parts need a scrollbar */
     scrollbar-gutter: stable;
+    /* What gets the cursor or the focus is not under the bars that are always visible */
+    scroll-padding-block: 6.5rem 7rem;
 }
 
 /* Beer CSS makes a side navigation for a whole page, beside a part of a page it is as big as its items */
@@ -50,7 +52,7 @@ h6 {
 }
 
 /* The buttons stay visible while a long list is scrolled */
-#job-list > nav, #recipients-pages, nav:has(> #job-next) {
+#job-list > nav, #recipients-pages, #letter-tools, #letter-wrong, nav:has(> #job-next) {
     position: sticky;
     inset-block: 0;
     z-index: 2;
@@ -59,7 +61,7 @@ h6 {
 }
 
 /* These are above the buttons of the steps */
-#recipients-pages {
+#recipients-pages, #letter-wrong {
     inset-block-end: 3.5rem;
 }
 
@@ -91,6 +93,138 @@ h6 {
 /* The last step has no next one */
 #job:has(#job-status.active) .next, #job:not(:has(#job-status.active)) .done {
     display: none;
+}
+
+/* These menus belong to the browser, which closes them by itself and shows them above everything */
+#job-letter > menu {
+    position: fixed;
+    inset: auto;
+    inline-size: max-content;
+    max-inline-size: 24rem !important;
+    max-block-size: calc(100% - .5rem);
+    margin-block: .25rem;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+}
+
+/* The recipients give the placeholders, so without them there is only a text about it */
+#job-letter > menu:not(:popover-open), #placeholders:has(li) > p {
+    display: none;
+}
+
+#placeholders > p {
+    padding: .5rem 1rem;
+}
+
+/* When both do not fit, the value is cut and not the name of the column */
+#placeholders .max {
+    flex: 1 1 auto;
+}
+
+.example {
+    flex-shrink: 1000;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap !important;
+    border-radius: 0;
+    opacity: .7;
+}
+
+/* The whole row is a button, so it can be used with the keyboard too */
+#job-letter > menu > li:not(.colors) {
+    padding: 0;
+}
+
+#job-letter > menu > li:not(.colors) > :is(button, label) {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1rem;
+    padding: .5rem 1rem;
+    min-block-size: 2.75rem;
+    min-inline-size: 0;
+    border-radius: inherit;
+    cursor: pointer;
+}
+
+#job-letter > menu > li > :is(button, label):has(:focus-visible), #job-letter > menu > li > button:focus-visible {
+    outline: .125rem solid var(--primary);
+}
+
+#job-letter [type=color] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.colors {
+    flex-wrap: wrap;
+    gap: .5rem;
+    max-inline-size: 15rem;
+}
+
+.colors:hover {
+    background-color: transparent;
+}
+
+.colors > button {
+    min-inline-size: 0;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+/* The menu opens in the place of the tooltip */
+#job-letter:has(> :popover-open) .tooltip {
+    display: none;
+}
+
+/* The format of the text where the cursor is */
+#job-letter button[aria-pressed=true] {
+    background-color: var(--secondary-container) !important;
+    color: var(--on-secondary-container) !important;
+}
+
+/* A message is on white paper in the dark mode too, as its readers will see it */
+#letter-text, #letter-text * {
+    all: revert;
+}
+
+#letter-text {
+    box-sizing: border-box;
+    min-block-size: max(12rem, 100dvh - 25rem);
+    margin-block: .5rem;
+    padding: 1rem;
+    border: .0625rem solid var(--outline);
+    border-radius: .25rem;
+    background-color: #fff;
+    color: #000;
+    color-scheme: light;
+    font: 16px/1.5 Arial, Helvetica, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+#letter-text:focus {
+    outline: .125rem solid var(--primary);
+    outline-offset: -.125rem;
+}
+
+::highlight(placeholder) {
+    background-color: #c8e6c9;
+}
+
+::highlight(wrong-placeholder) {
+    background-color: #ffcdd2;
 }
 
 /* The rows cannot be clicked, only the buttons in them */

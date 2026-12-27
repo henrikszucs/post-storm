@@ -1,7 +1,7 @@
 import idb from "./libs/easy-idb/idb.min.js";
 
 const DATABASE = "post-storm";
-const TABLES = ["settings", "jobs", "recipients"];
+const TABLES = ["settings", "jobs", "recipients", "letters"];
 
 let db = null;
 

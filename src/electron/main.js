@@ -36,6 +36,8 @@ const createMainWindow = () => {
         }
     });
     win.setMenu(null);
+    // A file that is dropped on the window would open in a new one
+    win.webContents.setWindowOpenHandler(() => ({ "action": "deny" }));
     // Without a menu only this opens DevTools
     if (!app.isPackaged) {
         win.webContents.on("before-input-event", (event, input) => {

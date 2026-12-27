@@ -18,10 +18,10 @@ export const createJob = async (name) => {
     return job;
 };
 
-export const deleteJobs = (ids) => write([TABLE, "recipients"], (jobs, recipients) => Promise.all([
-    idb.RowDel(jobs, ids),
-    idb.RowDel(recipients, ids)
-]));
+// Everything that belongs to the jobs is deleted together with them
+export const deleteJobs = (ids) => write([TABLE, "recipients", "letters"], (...tables) => (
+    Promise.all(tables.map((table) => idb.RowDel(table, ids)))
+));
 
 // Loads one page of the jobs, the newest ones are on the first page
 export const loadJobs = async (page) => {

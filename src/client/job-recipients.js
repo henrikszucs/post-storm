@@ -7,8 +7,9 @@ const PAGE_SIZE = 10;
 // So many addresses are listed before they are deleted
 const MAX_LISTED = 10;
 
-// The step of a job where its recipients are loaded, returns the function that shows them
-export const setupRecipients = () => {
+// The step of a job where its recipients are loaded, returns the function that shows them.
+// The other steps get the recipients every time when they change.
+export const setupRecipients = (onChange) => {
     const step = document.getElementById("job-recipients");
     const file = document.getElementById("recipients-file");
     const emailColumn = document.getElementById("recipients-email");
@@ -69,6 +70,7 @@ export const setupRecipients = () => {
             button.querySelector(".count").textContent = length === 0 ? "" : `(${length})`;
         }
         showPage(page);
+        onChange(recipients);
     };
 
     const change = async (changes) => {
