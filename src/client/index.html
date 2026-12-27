@@ -1,15 +1,26 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="hu" hidden>
     <head>
         <meta charset="UTF-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net">
         <title>Post Storm</title>
         <link rel="stylesheet" href="libs/beercss/beer.min.css">
+        <link rel="stylesheet" href="index.css">
         <script type="module" src="libs/beercss/beer.min.js"></script>
+        <script type="module" src="index.js"></script>
     </head>
     <body>
+        <header>
+            <nav>
+                <h5 class="max">Post Storm</h5>
+                <button class="circle transparent" data-ui="#settings" aria-label="Beállítások">
+                    <i>settings</i>
+                </button>
+            </nav>
+        </header>
+
         <main class="responsive">
-            <article class="large middle-align center-align">
+            <article class="medium middle-align center-align">
                 <div>
                     <i class="extra">outgoing_mail</i>
                     <h5>Post Storm</h5>
@@ -17,5 +28,89 @@
                 </div>
             </article>
         </main>
+
+        <dialog id="settings" class="modal large">
+            <nav>
+                <h5 class="max">Beállítások</h5>
+                <button class="circle transparent" data-ui="#settings" aria-label="Bezárás">
+                    <i>close</i>
+                </button>
+            </nav>
+            <div class="row top-align large-space">
+                <nav class="left max transparent">
+                    <a class="active" data-ui="#settings-appearance" tabindex="0">
+                        <i>palette</i>
+                        <span>Megjelenés</span>
+                    </a>
+                    <a data-ui="#settings-connection" tabindex="0">
+                        <i>dns</i>
+                        <span>Kapcsolat</span>
+                    </a>
+                    <a data-ui="#settings-about" tabindex="0">
+                        <i>info</i>
+                        <span>Névjegy</span>
+                    </a>
+                </nav>
+
+                <div class="max">
+                    <form class="page active" id="settings-appearance">
+                        <h6>Téma</h6>
+                        <nav class="vertical">
+                            <label class="radio">
+                                <input type="radio" name="mode" value="auto">
+                                <span>Rendszer szerint</span>
+                            </label>
+                            <label class="radio">
+                                <input type="radio" name="mode" value="light">
+                                <span>Világos</span>
+                            </label>
+                            <label class="radio">
+                                <input type="radio" name="mode" value="dark">
+                                <span>Sötét</span>
+                            </label>
+                        </nav>
+                    </form>
+
+                    <form class="page" id="settings-connection">
+                        <div class="grid">
+                            <div class="s8 field label border">
+                                <input type="text" name="host" required>
+                                <label>Kiszolgáló</label>
+                            </div>
+                            <div class="s4 field label border">
+                                <input type="number" name="port" min="1" max="65535" required>
+                                <label>Port</label>
+                            </div>
+                            <div class="s6 field label border">
+                                <input type="text" name="user" required>
+                                <label>Felhasználó</label>
+                            </div>
+                            <div class="s6 field label border suffix">
+                                <input type="password" name="password">
+                                <label>Jelszó</label>
+                                <i>visibility</i>
+                                <output id="password-saved" hidden>Üresen hagyva a mentett jelszó megmarad.</output>
+                            </div>
+                            <div class="s12 field label border">
+                                <input type="text" name="from">
+                                <label>Feladó</label>
+                            </div>
+                        </div>
+                        <nav class="right-align">
+                            <button>Mentés</button>
+                        </nav>
+                    </form>
+
+                    <div class="page center-align" id="settings-about">
+                        <i class="extra">outgoing_mail</i>
+                        <h5>Post Storm</h5>
+                        <p>Hírlevélküldő alkalmazás</p>
+                        <p>Verzió: <span id="version"></span></p>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+
+        <div class="snackbar" id="message" popover="manual"></div>
     </body>
 </html>

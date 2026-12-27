@@ -15,7 +15,7 @@ The first `npm start` also downloads the Electron binary.
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Runs the application from source |
+| `npm start` | Runs the application from source, F12 opens DevTools |
 | `npm run build` | Minifies the scripts with UglifyJS and packages the application into `dist/` |
 | `npm test` | Runs the tests |
 
@@ -25,7 +25,7 @@ The first `npm start` also downloads the Electron binary.
 | --- | --- |
 | `src/electron/` | Electron main process |
 | `src/client/` | User interface |
-| `src/client/libs/` | Third-party libraries, currently Beer CSS 5.0.4 |
+| `src/client/libs/` | Libraries: Beer CSS 5.0.4 and [easy-idb](https://github.com/henrikszucs/easy-idb) 1.0.1 |
 | `src/build.js` | Build script |
 | `test/` | Tests |
 | `docs/plans/` | Plans |

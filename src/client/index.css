@@ -1,0 +1,12 @@
+/* Beer CSS sets the display of many elements, which would show them despite this attribute */
+[hidden] {
+    display: none !important;
+}
+
+/* Beer CSS makes a side navigation for a whole page, in the settings it is as big as its items */
+#settings nav.left {
+    flex: none;
+    min-inline-size: 0;
+    block-size: auto;
+    padding: 0;
+}
