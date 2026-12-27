@@ -5,6 +5,11 @@ const test = require("node:test");
 
 const CONNECTION = { "host": "smtp.example.com", "port": 465, "user": "user", "password": "encrypted", "from": "" };
 
+test.before(async () => {
+    const { openDatabase } = await import("../src/client/database.js");
+    await openDatabase();
+});
+
 test("settings have defaults until they are saved, then keep their values", async () => {
     const { DEFAULT_SETTINGS, loadSettings, saveSetting } = await import("../src/client/settings.js");
     assert.deepEqual(await loadSettings(), DEFAULT_SETTINGS);

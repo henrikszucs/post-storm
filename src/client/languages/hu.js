@@ -8,6 +8,25 @@ export default {
     "test": "Tesztelés",
     "edit": "Szerkesztés",
     "delete": "Törlés",
+    "back": "Vissza",
+    "next": "Tovább",
+    "done": "Kész",
+
+    "jobs": "Feladatok",
+    "jobs-empty": "Még nincs feladat.",
+    "jobs-select": "Az oldal összes feladatának kijelölése",
+    "jobs-count": "feladat",
+    "jobs-delete": "Feladatok törlése",
+    "jobs-delete-question": "Biztosan törli a kijelölt feladatokat?",
+    "job-new": "Új feladat",
+    "job-name": "Feladat neve",
+    "page-previous": "Előző oldal",
+    "page-next": "Következő oldal",
+    "senders": "Küldők",
+    "recipients": "Címzettek",
+    "message": "Üzenet",
+    "status": "Állapot",
+    "step-empty": "Ez a lépés még nem készült el.",
 
     "appearance": "Megjelenés",
     "mode": "Téma",
@@ -63,5 +82,8 @@ export default {
     "error-required": "Ezt a mezőt ki kell tölteni.",
     "error-port": "A port egy egész szám 1 és 65535 között.",
     "error-load": "Nem sikerült betölteni a beállításokat.",
-    "error-save": "Nem sikerült menteni a beállítást."
+    "error-save": "Nem sikerült menteni a beállítást.",
+    "error-load-jobs": "Nem sikerült betölteni a feladatokat.",
+    "error-save-job": "Nem sikerült menteni a feladatot.",
+    "error-delete-jobs": "Nem sikerült törölni a feladatokat."
 };

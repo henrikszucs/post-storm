@@ -21,13 +21,100 @@
         </header>
 
         <main class="responsive">
-            <article class="medium middle-align center-align">
-                <div>
-                    <i class="extra">outgoing_mail</i>
-                    <h5>Post Storm</h5>
-                    <p data-text="description"></p>
+            <div class="page active" id="job-list">
+                <nav>
+                    <label class="checkbox left-margin">
+                        <input type="checkbox" id="jobs-select" data-label="jobs-select">
+                        <span></span>
+                    </label>
+                    <h5 class="max" data-text="jobs"></h5>
+                    <button class="border" id="jobs-delete">
+                        <i>delete</i>
+                        <span data-text="delete"></span>
+                        <span class="count"></span>
+                    </button>
+                    <button id="job-add">
+                        <i>add</i>
+                        <span data-text="job-new"></span>
+                    </button>
+                </nav>
+                <ul class="list border" id="jobs"></ul>
+                <p class="center-align" data-text="jobs-empty"></p>
+                <nav class="center-align" id="jobs-pages">
+                    <button class="circle transparent" data-label="page-previous">
+                        <i>chevron_left</i>
+                    </button>
+                    <span></span>
+                    <button class="circle transparent" data-label="page-next">
+                        <i>chevron_right</i>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="page" id="job">
+                <nav>
+                    <button class="circle transparent" id="job-close" data-label="jobs">
+                        <i>arrow_back</i>
+                    </button>
+                    <div class="max field label border">
+                        <input type="text" id="job-name">
+                        <label data-text="job-name"></label>
+                    </div>
+                </nav>
+                <div class="row top-align large-space">
+                    <nav class="left max transparent">
+                        <a class="active" data-ui="#job-senders" tabindex="0">
+                            <i>counter_1</i>
+                            <span data-text="senders"></span>
+                        </a>
+                        <a data-ui="#job-recipients" tabindex="0">
+                            <i>counter_2</i>
+                            <span data-text="recipients"></span>
+                        </a>
+                        <a data-ui="#job-message" tabindex="0">
+                            <i>counter_3</i>
+                            <span data-text="message"></span>
+                        </a>
+                        <a data-ui="#job-status" tabindex="0">
+                            <i>counter_4</i>
+                            <span data-text="status"></span>
+                        </a>
+                    </nav>
+
+                    <div class="max">
+                        <div class="page active" id="job-senders">
+                            <nav>
+                                <h6 class="max" data-text="senders"></h6>
+                                <button class="border" id="job-connections">
+                                    <i>dns</i>
+                                    <span data-text="connections"></span>
+                                </button>
+                            </nav>
+                            <ul class="list border" id="senders"></ul>
+                            <p class="center-align" data-text="connections-empty"></p>
+                        </div>
+                        <div class="page" id="job-recipients">
+                            <h6 data-text="recipients"></h6>
+                            <p data-text="step-empty"></p>
+                        </div>
+                        <div class="page" id="job-message">
+                            <h6 data-text="message"></h6>
+                            <p data-text="step-empty"></p>
+                        </div>
+                        <div class="page" id="job-status">
+                            <h6 data-text="status"></h6>
+                            <p data-text="step-empty"></p>
+                        </div>
+                        <nav class="right-align">
+                            <button class="border" id="job-back" data-text="back"></button>
+                            <button id="job-next">
+                                <span class="next" data-text="next"></span>
+                                <span class="done" data-text="done"></span>
+                            </button>
+                        </nav>
+                    </div>
                 </div>
-            </article>
+            </div>
         </main>
 
         <dialog id="settings" class="large">
@@ -173,6 +260,36 @@
             </div>
         </dialog>
 
+        <template id="job-row">
+            <li>
+                <label class="checkbox">
+                    <input type="checkbox">
+                    <span></span>
+                </label>
+                <div class="max wrap">
+                    <div class="name"></div>
+                    <div class="created small-text"></div>
+                </div>
+                <button class="circle transparent" name="edit" data-label="edit">
+                    <i>edit</i>
+                    <div class="tooltip" data-text="edit"></div>
+                </button>
+            </li>
+        </template>
+
+        <template id="sender-row">
+            <li>
+                <label class="checkbox">
+                    <input type="checkbox">
+                    <span></span>
+                </label>
+                <div class="max wrap">
+                    <div class="user"></div>
+                    <div class="server small-text"></div>
+                </div>
+            </li>
+        </template>
+
         <template id="connection-row">
             <li>
                 <div class="max wrap">
@@ -230,10 +347,10 @@
             </form>
         </dialog>
 
-        <dialog id="connection-delete">
-            <h5 data-text="connection-delete"></h5>
-            <p data-text="connection-delete-question"></p>
-            <p class="user bold"></p>
+        <dialog id="delete">
+            <h5></h5>
+            <p></p>
+            <p class="name bold"></p>
             <form method="dialog">
                 <nav class="right-align">
                     <button class="border" data-text="cancel"></button>

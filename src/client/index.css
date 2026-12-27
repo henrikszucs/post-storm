@@ -3,8 +3,8 @@
     display: none !important;
 }
 
-/* Beer CSS makes a side navigation for a whole page, in the settings it is as big as its items */
-#settings nav.left {
+/* Beer CSS makes a side navigation for a whole page, beside a part of a page it is as big as its items */
+.row > nav.left {
     flex: none;
     min-inline-size: 0;
     block-size: auto;
@@ -33,17 +33,42 @@ dialog:modal::backdrop {
     visibility: visible;
 }
 
-/* Only an empty list needs the text after it, and it has nothing to test */
-#connections:not(:empty) + p, nav:has(+ #connections:empty) > #connection-test-all {
+/* Only an empty list needs the text after it, and it has nothing to test or to select */
+.list:not(:empty) + p, nav:has(+ .list:empty) > :is(#connection-test-all, #jobs-delete, .checkbox) {
+    display: none;
+}
+
+/* As high as a button, so the titles are at the same place with and without one beside them */
+h6 {
+    align-content: center;
+    min-block-size: 2.5rem;
+}
+
+/* The buttons stay visible while a long list is scrolled */
+#job-list > nav, nav:has(> #job-next) {
+    position: sticky;
+    inset-block: 0;
+    z-index: 2;
+    padding-block: .5rem;
+    background-color: var(--surface);
+}
+
+/* As high as the navigation beside it, so the buttons do not move between short steps */
+#job .page {
+    min-block-size: 14rem;
+}
+
+/* The last step has no next one */
+#job:has(#job-status.active) .next, #job:not(:has(#job-status.active)) .done {
     display: none;
 }
 
 /* The rows cannot be clicked, only the buttons in them */
-#connections > li {
+.list > li {
     cursor: default;
 }
 
 /* A long name would push the buttons out of the window */
-.user, .server, .details {
+.user, .server, .details, .name {
     overflow-wrap: anywhere;
 }

@@ -8,6 +8,25 @@ export default {
     "test": "Test",
     "edit": "Edit",
     "delete": "Delete",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+
+    "jobs": "Jobs",
+    "jobs-empty": "There are no jobs yet.",
+    "jobs-select": "Select every job on this page",
+    "jobs-count": "jobs",
+    "jobs-delete": "Delete jobs",
+    "jobs-delete-question": "Do you really want to delete the selected jobs?",
+    "job-new": "New job",
+    "job-name": "Name of the job",
+    "page-previous": "Previous page",
+    "page-next": "Next page",
+    "senders": "Senders",
+    "recipients": "Recipients",
+    "message": "Message",
+    "status": "Status",
+    "step-empty": "This step is not ready yet.",
 
     "appearance": "Appearance",
     "mode": "Theme",
@@ -63,5 +82,8 @@ export default {
     "error-required": "Fill in this field.",
     "error-port": "The port is a whole number between 1 and 65535.",
     "error-load": "The settings could not be loaded.",
-    "error-save": "The setting could not be saved."
+    "error-save": "The setting could not be saved.",
+    "error-load-jobs": "The jobs could not be loaded.",
+    "error-save-job": "The job could not be saved.",
+    "error-delete-jobs": "The jobs could not be deleted."
 };

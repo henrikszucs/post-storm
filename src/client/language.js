@@ -23,6 +23,8 @@ export const translate = (root) => {
     }
 };
 
+export const formatDate = (time) => new Date(time).toLocaleString(language, { "dateStyle": "medium", "timeStyle": "short" });
+
 // Changes the text of an element, which also follows the language later
 export const setText = (element, key) => {
     element.dataset["text"] = key;

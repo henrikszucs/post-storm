@@ -1,4 +1,8 @@
+import { openDatabase } from "./database.js";
+import { setupJobList } from "./job-list.js";
+import { setupJobPage } from "./job-page.js";
 import { setLanguage, setText, text, translate } from "./language.js";
+import { confirmDelete, showError, showMessage } from "./messages.js";
 import { DEFAULT_SETTINGS, loadSettings, saveSetting } from "./settings.js";
 
 // Every other error of a test is test-failed
@@ -7,21 +11,6 @@ const TEST_ERRORS = {
     "EDNS": "test-unknown-host",
     "ETIMEDOUT": "test-timeout",
     "ETLS": "test-encryption"
-};
-
-let messageTimer = 0;
-const showMessage = (text) => {
-    const message = document.getElementById("message");
-    message.textContent = text;
-    // Only a popover can be above a modal window
-    message.showPopover();
-    clearTimeout(messageTimer);
-    messageTimer = setTimeout(() => message.hidePopover(), 4000);
-};
-
-const showError = (text, error) => {
-    console.error(error);
-    showMessage(text);
 };
 
 const setupAppearance = async (settings) => {
@@ -91,14 +80,12 @@ const setupConnections = (settings, providerPorts) => {
     const form = dialog.querySelector("form");
     const { host, port, user, password, from } = form.elements;
     const passwordEye = form.querySelector("i");
-    const deleteDialog = document.getElementById("connection-delete");
-    let connections = settings["connections"];
     // What the form is open for, both are null for a new connection
     let edited = { "connection": null, "row": null };
 
     const save = async (changed) => {
         await saveSetting("connections", changed);
-        connections = changed;
+        settings["connections"] = changed;
     };
 
     const testConnection = async (connection, row) => {
@@ -154,16 +141,11 @@ const setupConnections = (settings, providerPorts) => {
     };
 
     const deleteConnection = async (connection, row) => {
-        deleteDialog.querySelector(".user").textContent = connection["user"];
-        // It would keep the previous answer when it is closed with Escape
-        deleteDialog.returnValue = "";
-        deleteDialog.showModal();
-        await new Promise((resolve) => deleteDialog.addEventListener("close", resolve, { "once": true }));
-        if (deleteDialog.returnValue !== "delete") {
+        if (!await confirmDelete("connection-delete", "connection-delete-question", connection["user"])) {
             return;
         }
         try {
-            await save(connections.filter((item) => item["id"] !== connection["id"]));
+            await save(settings["connections"].filter((item) => item["id"] !== connection["id"]));
             row.remove();
         } catch (error) {
             showError(text("error-save"), error);
@@ -182,7 +164,7 @@ const setupConnections = (settings, providerPorts) => {
         return row;
     };
 
-    list.append(...connections.map(createRow));
+    list.append(...settings["connections"].map(createRow));
     document.getElementById("connection-add").addEventListener("click", () => openForm(null, null));
     document.getElementById("connection-test-all").addEventListener("click", testAll);
     // The list is also tested every time when it is shown, from the menu or by opening the settings on its page
@@ -221,10 +203,10 @@ const setupConnections = (settings, providerPorts) => {
                 "from": from.value.trim()
             };
             if (connection === null) {
-                await save([...connections, changed]);
+                await save([...settings["connections"], changed]);
                 list.append(createRow(changed));
             } else {
-                await save(connections.map((item) => item["id"] === changed["id"] ? changed : item));
+                await save(settings["connections"].map((item) => item["id"] === changed["id"] ? changed : item));
                 row.replaceWith(createRow(changed));
             }
             dialog.close();
@@ -239,12 +221,16 @@ const setupConnections = (settings, providerPorts) => {
 const start = async () => {
     let settings = DEFAULT_SETTINGS;
     try {
+        await openDatabase();
         settings = await loadSettings();
     } catch (error) {
         showError(text("error-load"), error);
     }
     setupConnections(settings, await electron.getProviderPorts());
     await setupAppearance(settings);
+    const openJob = setupJobPage(settings, () => showJobs());
+    const showJobs = setupJobList(openJob);
+    await showJobs();
     document.getElementById("version").textContent = await electron.getVersion();
 };
 
