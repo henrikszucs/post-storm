@@ -1,0 +1,358 @@
+body {
+    text-align: center;
+    background-color: #ece9d8;
+}
+
+fieldset {
+    width: 700px;
+    margin: auto;
+    margin-bottom: 20px;
+    display: none;
+}
+
+
+#page-main .message {
+    text-align: center;
+}
+
+#page-main .jobs {
+    width: 200px;
+    height: 50px;
+}
+
+#page-main .name {
+    width: 200px;
+    height: 50px;
+}
+
+#page-main .create {
+    width: 200px;
+    height: 50px;
+}
+
+#page-main .name {
+    width: 200px;
+    height: 50px;
+}
+
+#page-main .open {
+    width: 100px;
+    height: 50px;
+}
+
+#page-main .delete {
+    width: 100px;
+    height: 50px;
+}
+
+#page-settings .edit-emails {
+    width: 200px;
+    height: 50px;
+}
+
+
+
+#page-emails .message {
+    text-align: center;
+}
+
+#page-emails .emails {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .host {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .user {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .pass {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .from {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .time {
+    width: 120px;
+    height: 50px;
+}
+
+#page-emails .time-type {
+    width: 80px;
+    height: 50px;
+}
+
+#page-emails .batch {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .create {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .save {
+    width: 100px;
+    height: 50px;
+}
+
+#page-emails .delete {
+    width: 100px;
+    height: 50px;
+}
+
+#page-emails .test {
+    width: 200px;
+    height: 50px;
+}
+
+#page-emails .back {
+    width: 200px;
+    height: 50px;
+}
+
+
+
+#page-senders .edit-emails {
+    width: 200px;
+    height: 50px;
+}
+
+#page-senders .email-set {
+    width: 200px;
+    height: 50px;
+}
+
+#page-senders .add {
+    width: 100px;
+    height: 40px;
+}
+
+#page-senders .remove {
+    width: 100px;
+    height: 40px;
+}
+
+#page-senders .emails {
+    width: 200px;
+    height: 150px;
+}
+
+#page-senders .back {
+    width: 100px;
+    height: 50px;
+}
+
+#page-senders .next {
+    width: 100px;
+    height: 50px;
+}
+
+
+
+
+#page-recipients .open {
+    width: 100px;
+    height: 50px;
+}
+
+#page-recipients .encoding {
+    width: 100px;
+    height: 50px;
+}
+
+#page-recipients .address-text {
+    width: 300px;
+    height: 400px;
+    resize: none;
+}
+
+#page-recipients .address-table {
+    width: 300px;
+    height: 400px;
+    overflow: auto;
+    display: inline-block;
+}
+
+#page-recipients .address-table table {
+    width: 100%;
+    text-align: center;
+    border: 1px solid black;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#page-recipients .address-table table th {
+    /* Apply both top and bottom borders to the <th> */
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+    min-width: 40px;
+}
+
+#page-recipients .address-table table td {
+    /* For cells, apply the border to one of each side only (right but not left, bottom but not top) */
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+    min-width: 40px;
+}
+
+#page-recipients .address-table table th:first-child,
+#page-recipients .address-table table td:first-child {
+    /* Apply a left border on the first <td> or <th> in a row */
+    border-left: 1px solid;
+}
+
+#page-recipients .address-table table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #ece9d8;
+}
+
+#page-recipients .clean {
+    width: 150px;
+    height: 50px;
+    margin-right: 10px;
+}
+
+#page-recipients .simplify {
+    width: 150px;
+    height: 50px;
+    margin-left: 10px;
+}
+
+#page-recipients .separator {
+    width: 150px;
+    height: 50px;
+}
+
+#page-recipients .email-col {
+    width: 150px;
+    height: 50px;
+}
+
+#page-recipients .back {
+    width: 100px;
+    height: 50px;
+}
+
+#page-recipients .next {
+    width: 100px;
+    height: 50px;
+}
+
+
+
+
+#page-message .subject {
+    width: 200px;
+    height: 50px;
+}
+
+#page-message .priority {
+    width: 100px;
+    height: 50px;
+}
+
+#page-message .message-container {
+    max-width: 600px;
+    height: 400px;
+    overflow: auto;
+}
+
+#page-message .attachments {
+    width: 300px;
+    height: 100px;
+}
+
+#page-message .add {
+    width: 100px;
+    height: 50px;
+}
+
+#page-message .delete {
+    width: 100px;
+    height: 50px;
+}
+
+#page-message .back {
+    width: 100px;
+    height: 50px;
+}
+
+#page-message .next {
+    width: 100px;
+    height: 50px;
+}
+
+
+
+
+#page-status .name {
+    width: 200px;
+    height: 30px;
+}
+
+#page-status .success-box {
+    display: inline-grid;
+    vertical-align: top;
+}
+
+#page-status .success {
+    width: 200px;
+    height: 300px;
+}
+
+#page-status .failed-box {
+    display: inline-block;
+}
+
+#page-status .failed {
+    width: 200px;
+    height: 300px;
+}
+
+#page-status .delete {
+    width: 100px;
+    height: 30px;
+}
+
+#page-status .success-retry {
+    width: 130px;
+    height: 30px;
+}
+
+#page-status .failed-retry {
+    width: 130px;
+    height: 30px;
+}
+
+#page-status .start {
+    width: 100px;
+    height: 50px;
+}
+
+#page-status .stop {
+    width: 100px;
+    height: 50px;
+}
+
+#page-status .back {
+    width: 100px;
+    height: 50px;
+}
+
+#page-status .next {
+    width: 100px;
+    height: 50px;
+}

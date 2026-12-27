@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" type="image/x-icon" href="favicon.png">
+        <title>Email küldő</title>
+        <link rel="stylesheet" href="index.css">
+        <script src="index.js"></script>
+        <!--own libraries-->
+        <script src="libs/idb-helper.js"></script>
+        <script src="libs/csv.js"></script>
+        <script src="libs/mime.js"></script>
+        <script src="libs/parameter.js"></script>
+        <!--external libraries-->
+        <script src="libs/decimal.js"></script>
+        <script src="libs/quill/quill.min.js"></script>
+        <link rel="stylesheet" href="libs/quill/quill.min.css">
+    </head>
+    <body>
+        <fieldset id="page-main">
+            <legend>Feladatok:</legend>
+            <p class="message"></p>
+            <p>
+                <select class="jobs">
+                    <option value="0">Új feladat...</option>
+                    <option value="1">Feladat 1 (fut)</option>
+                    <option value="2">Feladat 2 (szünet)</option>
+                    <option value="3">Feladat 3</option>
+                </select>
+            </p>
+            <p>
+                <input type="text" class="name" placeholder="Feladat neve..."/>
+            </p>
+            <p>
+                <input type="button" class="create" value="Létrehozás"/>
+            </p>
+            <p>
+                <input type="button" class="open" value="Megnyitás"/>
+                <input type="button" class="delete" value="Törlés"/>
+            </p>
+        </fieldset><br>
+        <fieldset id="page-settings">
+            <legend>Beállítás:</legend>
+            <p>
+                Automatikus indítás:
+                <input type="checkbox" class="autostart"/>
+            </p>
+            <input type="button" class="edit-emails" value="Emailek szerkesztése"/>
+        </fieldset>
+
+
+        <fieldset id="page-emails">
+            <legend>Emailek szerkesztése:</legend>
+            <p class="message"></p>
+            <p>
+                <select class="emails">
+                    <option value="0">Új email...</option>
+                    <option value="1">Email 1</option>
+                    <option value="2">Email 2</option>
+                </select>
+            </p>
+            <p>
+                <input type="text" class="host" placeholder="Kiszolgáló..."/>
+            </p>
+            <p>
+                <input type="text" class="user" placeholder="Felhasználó..."/>
+            </p>
+            <p>
+                <input type="password" class="pass" placeholder="Jelszó..."/>
+            </p>
+            <p>
+                <input type="text" class="from" placeholder="Feladó..."/>
+            </p>
+            <p>
+                <input type="number" class="time" value="720"/>
+                <select class="time-type">
+                    <option value="3600">/óra</option>
+                    <option value="86400">/nap</option>
+                </select>
+            </p>
+            <p>
+                <input type="number" class="batch" value="1" placeholder="Kötegelés..."/>
+            </p>
+            <p>
+                <input type="button" class="create" value="Létrehozás"/>
+            </p>
+            <p>
+                <input type="button" class="save" value="Mentés"/>
+                <input type="button" class="delete" value="Törlés"/>
+            </p>
+            <br>
+            <p>
+                <span class="test-result"></span><br>
+                <input type="button" class="test" value="Tesztelés"/></p>
+            <br>
+            <p>
+                <input type="button" class="back" value="Vissza"/>
+            </p>
+        </fieldset>
+
+
+        <fieldset id="page-senders">
+            <legend>Küldők:</legend>
+            <p>
+                <input type="button" class="edit-emails" value="Emailek szerkesztése"/>
+            </p>
+            <p>
+                <select class="email-set">
+                    <option value="1">Email 1</option>
+                    <option value="2">Email 2</option>
+                </select>
+            </p>
+            <p>
+                <input type="button" class="add" value="Hozzáad"/>
+                <input type="button" class="remove" value="Törlés"/>
+            </p>
+            <p>
+                <select class="emails" multiple>
+                    <option value="2">Email 2</option>
+                </select>
+            </p>
+            <br>
+            <p>
+                <input type="button" class="back" value="Vissza"/>
+                <input type="button" class="next" value="Tovább"/>
+            </p>
+        </fieldset>
+
+
+        <fieldset id="page-recipients">
+            <legend>Címzettek:</legend>
+            <p>
+                <input type="button" class="open" value="Megnyitás"/>
+                <select class="encoding">
+                    <option value="utf-8">UTF-8</option>
+                    <option value="latin1" selected>ANSI</option>
+                </select>
+            </p>
+            <div>
+                <textarea placeholder="Címzettek..." class="address-text"></textarea>
+                <div class="address-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>asd</th>
+                                <th>asd</th>
+                                <th>asd</th>
+                                <th>asd</th>
+                                <th>asd</th>
+                                <th>asd</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>asd1</td>
+                                <td>asd1</td>
+                                <td>asd1</td>
+                                <td>asd1</td>
+                                <td>asd1</td>
+                                <td>asd1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p>
+                <input type="button" class="clean" value="tisztítás"/><input type="button" class="simplify" value="ismétlődések törlése"/>
+            </p>
+            <p>
+                <label for="use-separeator">Elválasztó karakter:</label>
+                <input type="text" class="separator" id="use-separeator" placeholder="Elválasztó karakter..."/>
+            </p>
+            <p>
+                <label for="use-header">Fejléc használata</label>
+                <input type="checkbox" class="header" id="use-header"/>
+            </p>
+            <p>
+                Email oszlop:
+                <select class="email-col">
+                    <option value="1">1. oszlop</option>
+                    <option value="2">2. oszlop</option>
+                </select>
+            </p>
+            <br>
+            <p>
+                <input type="button" class="back" value="Vissza"/>
+                <input type="button" class="next" value="Tovább"/>
+            </p>
+        </fieldset>
+
+
+        <fieldset id="page-message">
+            <legend>Üzenet:</legend>
+            <p>
+                <input type="text" class="subject" placeholder="Tárgy..."/>
+                <select class="priority">
+                    <option value="0">Alacsony</option>
+                    <option value="1">Normál</option>
+                    <option value="2">Magas</option>
+                </select>
+            </p>
+            <div class="message-container">
+                <div class="message-parent" style="height: inherit; width: inherit; display: table; border-collapse: collapse; color: black; background-color: white;">
+                    <div class="message"></div>
+                </div>
+                
+            </div>
+            <p>
+                <select class="attachments" multiple>
+                    <option value="0">Csatolmány 1</option>
+                    <option value="1">Csatolmány 2</option>
+                </select>
+            </p>
+            <p>
+                <span>Csatolmányok területe: <span class="quota"></span>
+            </p>
+            <p>
+                <input type="button" class="add" value="Hozzáad"/>
+                <input type="button" class="delete" value="Törlés"/>
+            </p>
+            <br>
+            <p>
+                <input type="button" class="back" value="Vissza"/>
+                <input type="button" class="next" value="Tovább"/>
+            </p>
+        </fieldset>
+
+
+        <fieldset id="page-status">
+            <legend>Állapot:</legend>
+            <p>
+                <input type="text" class="name" placeholder="Név..."/>
+            </p>
+            <p class="message">Rendszerüzenet</p>
+            <div>
+                <span class="success-box">
+                    <p>Sikeres:</p>
+                    <select class="success" multiple readonly>
+                        <option value="2">Sikeres 1</option>
+                        <option value="2">Sikeres 2</option>
+                    </select>
+                    <div>
+                        <input type="button" class="success-clear" value="Lista törlése"/>
+                    </div>
+                    <br>
+                    <div>
+                        <input type="button" class="success-retry" value="Újrapróbál"/>
+                    </div>
+                </span>
+                <span class="failed-box">
+                    <p>Sikertelen:</p>
+                    <select class="failed" multiple readonly>
+                        <option value="2">Sikertelen 1</option>
+                    </select>
+                    <br>
+                    <input type="button" class="failed-clear" value="Lista törlése"/>
+                    <br><br>
+                    <input type="button" class="failed-retry" value="Újrapróbál"/>
+                </span>
+            </div>
+            <br>
+            <p>
+                <input type="button" class="start" value="Indítás"/>
+            </p>
+            <br>
+            <p>
+                <input type="button" class="back" value="Vissza"/>
+                <input type="button" class="next" value="Főmenü"/>
+            </p>
+        </fieldset>
+    </body>
+</html>

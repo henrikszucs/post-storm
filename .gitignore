@@ -1,0 +1,7 @@
+node_modules/
+dist/
+
+# Archived app: keep its source only. The rest is the stock Electron 28 runtime,
+# and emailkuldo.exe is over GitHub's 100 MB file limit.
+archive/*
+!archive/resources/
