@@ -1,0 +1,34 @@
+# Post Storm
+
+Desktop application for sending newsletters, built with [Electron](https://www.electronjs.org/) and [Beer CSS](https://www.beercss.com/). It is a rework of an older application, whose source is in `archive/`.
+
+## Getting started
+
+You need Node.js 22.12 or newer.
+
+```
+npm install
+npm start
+```
+
+The first `npm start` also downloads the Electron binary.
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Runs the application from source |
+| `npm run build` | Minifies the scripts with UglifyJS and packages the application into `dist/` |
+| `npm test` | Runs the tests |
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/electron/` | Electron main process |
+| `src/client/` | User interface |
+| `src/client/libs/` | Third-party libraries, currently Beer CSS 5.0.4 |
+| `src/build.js` | Build script |
+| `test/` | Tests |
+| `docs/plans/` | Plans |
+| `archive/resources/app/` | Source of the old application, for reference |
+
+The rest of the old application is the stock Electron 28 runtime. It is not in the repository because its executable is larger than GitHub's 100 MB file limit.

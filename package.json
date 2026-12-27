@@ -1,0 +1,19 @@
+{
+    "name": "post-storm",
+    "productName": "Post Storm",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Newsletter sending desktop application",
+    "author": "Henrik Szucs",
+    "main": "src/electron/main.js",
+    "scripts": {
+        "start": "electron .",
+        "build": "node src/build.js",
+        "test": "node --test"
+    },
+    "devDependencies": {
+        "@electron/packager": "^20.3.1",
+        "electron": "^45.8.2",
+        "uglify-js": "^3.19.3"
+    }
+}
