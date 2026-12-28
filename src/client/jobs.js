@@ -19,7 +19,7 @@ export const createJob = async (name) => {
 };
 
 // Everything that belongs to the jobs is deleted together with them
-export const deleteJobs = (ids) => write([TABLE, "recipients", "letters", "attachments"], (...tables) => (
+export const deleteJobs = (ids) => write([TABLE, "recipients", "letters", "images", "attachments"], (...tables) => (
     Promise.all(tables.map((table) => idb.RowDel(table, ids)))
 ));
 

@@ -1,4 +1,6 @@
+import { parseText } from "./images.js";
 import { text, translate } from "./language.js";
+import { setupImages } from "./letter-images.js";
 import Squire from "./libs/squire/squire.min.js";
 import { showMessage } from "./messages.js";
 import { readPasted } from "./pasted.js";
@@ -19,7 +21,10 @@ const COLORS = [
 
 // A message has nothing else, so anything else is left out when it is loaded
 const SANITIZER = {
-    "elements": ["a", "b", "blockquote", "br", "div", "i", "li", "ol", "s", "span", "sub", "sup", "u", "ul"],
+    "elements": [
+        "a", "b", "blockquote", "br", "div", "i", "li", "ol", "s", "span", "sub", "sup", "u", "ul",
+        { "name": "img", "attributes": ["alt", "src", "width"] }
+    ],
     "attributes": ["class", "href", "style"]
 };
 
@@ -29,18 +34,13 @@ const COPIED = "<!--post-storm-->";
 // The own one of the editor would leave out the placeholder from the end of a typed link
 const LINK = /\b(?:((?:https?:\/\/|www\.)(?:[^\s<>{}]|\{[^{}\s]+\})*(?:[^\s<>{}()[\]?!.,:;'"]|\{[^{}\s]+\}))|([\w.%+-]{1,64}@(?:[\w-]+\.)+[a-z]{2,}))/i;
 
-const sanitize = (html) => {
-    const holder = document.createElement("div");
-    holder.setHTML(html, { "sanitizer": SANITIZER });
-    const range = document.createRange();
-    range.selectNodeContents(holder);
-    return range.extractContents();
-};
+// Of a text with the normal size
+const LINE_HEIGHT = 24;
 
 const getElement = (node) => node instanceof Text ? node.parentElement : node;
 
-// Asks for the address of a link, returns the function that opens it
-const setupLink = (editor) => {
+// Asks for the address of a link, returns the function that opens it. The given function finds the selected image.
+const setupLink = (editor, findImage) => {
     const dialog = document.getElementById("link");
     const form = dialog.querySelector("form");
     const { address, label, remove } = form.elements;
@@ -72,7 +72,7 @@ const setupLink = (editor) => {
 
     return () => {
         const range = editor.getSelection();
-        const link = getElement(range.commonAncestorContainer).closest("a");
+        const link = (findImage() ?? getElement(range.commonAncestorContainer)).closest("a");
         if (link !== null) {
             // The cursor can be anywhere in the link that is changed
             range.selectNodeContents(link);
@@ -89,17 +89,20 @@ const setupLink = (editor) => {
     };
 };
 
-// The editor of the message with its toolbar, returns the functions that show, read and extend its text
-export const setupEditor = (onInput) => {
+// The editor of the message with its toolbar, returns the functions that show, read and extend its text.
+// The given functions are called after every change, and to ask whether there is enough place for more images.
+export const setupEditor = (onInput, hasPlace) => {
     const step = document.getElementById("job-letter");
     const root = document.getElementById("letter-text");
     const editor = new Squire(root, {
-        "sanitizeToDOMFragment": sanitize,
+        "sanitizeToDOMFragment": (html) => parseText(html, SANITIZER),
         "willCutCopy": (html) => COPIED + html
     });
+    const images = setupImages(editor, root, hasPlace);
     const undo = step.querySelector("[name=undo]");
     const redo = step.querySelector("[name=redo]");
     const clear = step.querySelector("[name=clear]");
+    const frame = document.getElementById("letter-frame");
 
     const toggle = (tag) => {
         if (editor.hasFormat(tag)) {
@@ -127,7 +130,8 @@ export const setupEditor = (onInput) => {
         "highlight": (color) => editor.setHighlightColor(color),
         "align": (side) => editor.setTextAlignment(side),
         "list": toggleList,
-        "link": setupLink(editor),
+        "link": setupLink(editor, images["findSelected"]),
+        "image": images["choose"],
         "clear": () => editor.removeAllFormatting()
     };
 
@@ -143,13 +147,20 @@ export const setupEditor = (onInput) => {
         clear.disabled = range.collapsed;
     };
 
+    const getCursorPlace = () => {
+        const range = editor.getSelection();
+        if (range.getClientRects().length > 0) {
+            return range.getBoundingClientRect();
+        }
+        // In an empty line and next to an image there is only an element, the cursor is at the bottom of that
+        const { startContainer, startOffset } = range;
+        const { bottom } = getElement(startContainer.childNodes[Math.max(0, startOffset - 1)] ?? startContainer).getBoundingClientRect();
+        return { "top": bottom - LINE_HEIGHT, "bottom": bottom };
+    };
+
     // The browser scrolls to the cursor when it moves that, but not when the editor does
     const followCursor = () => {
-        const range = editor.getSelection();
-        const { startContainer, startOffset } = range;
-        // A new line is empty, so it only has an element
-        const place = range.getClientRects().length > 0 ? range : startContainer.childNodes[startOffset] ?? getElement(startContainer);
-        const { top, bottom } = place.getBoundingClientRect();
+        const { top, bottom } = getCursorPlace();
         const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement);
         const above = Math.min(0, top - parseFloat(scrollPaddingTop));
         const below = Math.max(0, bottom + parseFloat(scrollPaddingBottom) - innerHeight);
@@ -189,9 +200,9 @@ export const setupEditor = (onInput) => {
         tool.closest("[popover]")?.hidePopover();
         run[tool.name](tool.value);
     };
-    // The cursor stays in the text while the buttons are clicked
+    // The cursor stays in the text while the buttons and the frame of an image are clicked
     step.addEventListener("mousedown", (event) => {
-        if (event.target.closest("button") !== null) {
+        if (event.target.closest("button, #letter-frame") !== null) {
             event.preventDefault();
         }
     });
@@ -214,29 +225,43 @@ export const setupEditor = (onInput) => {
         editor.setKeyHandler(key, null);
     }
     editor.addEventListener("input", () => {
-        followCursor();
+        // The page stays in its place while the size of an image is changed
+        if (!frame.matches(":active")) {
+            followCursor();
+        }
         onInput();
     });
+    // The height of a new image is only known after the text has it
+    root.addEventListener("load", () => {
+        if (document.activeElement === root) {
+            followCursor();
+        }
+    }, true);
     editor.addEventListener("cursor", showState);
     editor.addEventListener("select", showState);
     editor.addEventListener("undoStateChange", ({ detail }) => {
         undo.disabled = !detail["canUndo"];
         redo.disabled = !detail["canRedo"];
     });
-    editor.addEventListener("willPaste", ({ detail }) => {
-        if (detail["html"].includes(COPIED)) {
+    editor.addEventListener("willPaste", (event) => {
+        const { detail } = event;
+        const { html } = detail;
+        if (!images["hasPlaceFor"](html)) {
+            event.preventDefault();
             return;
         }
-        if (/<img\b/i.test(detail["html"])) {
-            showMessage(text("letter-no-images"));
+        if (!html.includes(COPIED)) {
+            detail["fragment"] = readPasted(html);
+            editor.addDetectedLinks(detail["fragment"], detail["fragment"]);
         }
-        detail["fragment"] = readPasted(detail["html"]);
-        editor.addDetectedLinks(detail["fragment"], detail["fragment"]);
+        if (detail["fragment"].querySelectorAll("img").length < Array.from(html.matchAll(/<img\b/gi)).length) {
+            showMessage(text("images-left-out"));
+        }
     });
-    editor.addEventListener("pasteImage", () => showMessage(text("letter-no-images")));
 
     return {
         "show": (html) => {
+            images["forget"]();
             editor.setHTML(html);
             // What was done in another message cannot be undone in this one
             undo.disabled = true;

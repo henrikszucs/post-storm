@@ -24,3 +24,32 @@ test("the message is stored for each job and deleted together with it", async ()
     assert.deepEqual(await loadLetter(id), EMPTY_LETTER);
     assert.deepEqual(await loadLetter(1), { ...letter, "subject": "Other" });
 });
+
+test("the images of a message are stored and deleted together with it", async () => {
+    const { "default": idb } = await import("../src/client/libs/easy-idb/idb.min.js");
+    const { getTable, openDatabase } = await import("../src/client/database.js");
+    const { registerImage } = await import("../src/client/images.js");
+    const { createJob, deleteJobs } = await import("../src/client/jobs.js");
+    const { EMPTY_LETTER, loadLetter, saveLetter } = await import("../src/client/letters.js");
+    await openDatabase();
+    const { id } = await createJob("Job");
+    const loadStored = async (table) => (await idb.RowGet(getTable(table), [id]))[0];
+    const image = { "id": "logo", "data": new Blob(["logo"], { "type": "image/png" }), "width": 100 };
+    const letter = { ...EMPTY_LETTER, "html": `<div><img src="${registerImage(image)}"></div>` };
+
+    await saveLetter(id, letter);
+    assert.equal((await loadStored("letters"))["html"], `<div><img src="cid:logo"></div>`);
+    const [stored] = await loadStored("images");
+    assert.deepEqual([stored["id"], stored["width"], await stored["data"].text()], ["logo", 100, "logo"]);
+    assert.deepEqual(await loadLetter(id), letter);
+
+    await saveLetter(id, EMPTY_LETTER);
+    assert.deepEqual(await loadStored("images"), []);
+    // An undo brings it back
+    await saveLetter(id, letter);
+    assert.equal((await loadStored("images")).length, 1);
+
+    await deleteJobs([id]);
+    assert.equal(await loadStored("images"), undefined);
+    assert.deepEqual(await loadLetter(id), EMPTY_LETTER);
+});

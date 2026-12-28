@@ -1,8 +1,9 @@
 import { MAX_SIZE, getSize, hasSameName, isFileName, loadAttachments, mergeAttachments, saveAttachments, splitName } from "./attachments.js";
 import { formatSize, text, translate } from "./language.js";
-import { confirmAction, openDialog, showError, showMessage } from "./messages.js";
+import { confirmDelete, openDialog, showError, showMessage } from "./messages.js";
 
-// The files that are sent with the message of a job, returns the function that shows them
+// The files that are sent with the message of a job, returns the function that shows them,
+// and two others because the images in the text of the message share the limit with them
 export const setupAttachments = () => {
     const step = document.getElementById("job-letter");
     const file = document.getElementById("attachments-file");
@@ -13,6 +14,7 @@ export const setupAttachments = () => {
     const name = dialog.querySelector("input");
     let jobId = null;
     let attachments = [];
+    let images = [];
     // The one that is open in the window
     let renamed = null;
 
@@ -49,7 +51,7 @@ export const setupAttachments = () => {
     };
 
     const remove = async (attachment) => {
-        if (await confirmAction("attachment-delete", "attachment-delete-question", attachment["name"])) {
+        if (await confirmDelete("attachment-delete", "attachment-delete-question", attachment["name"])) {
             change(getOthers(attachment));
         }
     };
@@ -64,9 +66,23 @@ export const setupAttachments = () => {
         return row;
     };
 
+    const showSize = () => {
+        const files = [...attachments, ...images];
+        const sizes = `${formatSize(getSize(files))} / ${formatSize(MAX_SIZE)}`;
+        size.textContent = files.length === 0 ? "" : [images.length > 0 && text("attachments-images"), sizes].filter(Boolean).join(" ");
+    };
     const show = () => {
         list.replaceChildren(...attachments.map(createRow));
-        size.textContent = attachments.length === 0 ? "" : `${formatSize(getSize(attachments))} / ${formatSize(MAX_SIZE)}`;
+        showSize();
+    };
+
+    // Tells the user when these are too big together
+    const canSend = (files) => {
+        const isSmall = getSize(files) <= MAX_SIZE;
+        if (!isSmall) {
+            showMessage(text("error-attachments-size").replace("%", formatSize(MAX_SIZE)));
+        }
+        return isSmall;
     };
 
     const load = async () => {
@@ -104,12 +120,10 @@ export const setupAttachments = () => {
         }
         const added = Array.from(files, (item) => ({ "name": item.name, "data": item }));
         const changed = mergeAttachments(attachments, added);
-        if (getSize(changed) > MAX_SIZE) {
-            showMessage(text("error-attachments-size").replace("%", formatSize(MAX_SIZE)));
-            return;
+        if (canSend([...changed, ...images])) {
+            await change(changed);
+            list.lastElementChild?.scrollIntoView({ "block": "nearest" });
         }
-        await change(changed);
-        list.lastElementChild?.scrollIntoView({ "block": "nearest" });
     };
 
     name.addEventListener("input", () => name.setCustomValidity(findError()));
@@ -142,11 +156,18 @@ export const setupAttachments = () => {
     // The sizes are in the language that can be changed there
     document.getElementById("settings").addEventListener("close", show);
 
-    return (job) => {
-        jobId = job["id"];
-        attachments = [];
-        file.disabled = true;
-        show();
-        return load();
+    return {
+        "showAttachments": (job) => {
+            jobId = job["id"];
+            attachments = [];
+            file.disabled = true;
+            show();
+            return load();
+        },
+        "hasPlace": (inserted) => canSend([...attachments, ...inserted]),
+        "setImages": (used) => {
+            images = used;
+            showSize();
+        }
     };
 };

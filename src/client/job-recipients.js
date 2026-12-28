@@ -1,10 +1,10 @@
 import { decode } from "./csv.js";
-import { text, translate } from "./language.js";
-import { confirmAction, showError, showMessage } from "./messages.js";
+import { setText, text, translate } from "./language.js";
+import { confirmDelete, openDialog, showError, showMessage } from "./messages.js";
 import { setupPager } from "./pager.js";
 import { editRecipient } from "./recipient-form.js";
 import { setupRecipientsText } from "./recipients-text.js";
-import { EMPTY_RECIPIENTS, findDuplicates, findInvalid, isEmail, loadRecipients, readRecipients, saveRecipients } from "./recipients.js";
+import { EMPTY_RECIPIENTS, addRecipients, findDuplicates, findInvalid, isEmail, loadRecipients, readRecipients, saveRecipients } from "./recipients.js";
 
 const PAGE_SIZE = 10;
 // So many addresses are listed before they are deleted
@@ -20,6 +20,7 @@ export const setupRecipients = (onChange) => {
     const hasHeader = document.getElementById("recipients-header");
     const table = document.getElementById("recipients");
     const template = document.getElementById("recipient-tools");
+    const dialog = document.getElementById("recipients-load");
     const filters = [{
         "button": document.getElementById("recipients-clean"),
         "find": findInvalid,
@@ -98,32 +99,43 @@ export const setupRecipients = (onChange) => {
     const edit = async (cells) => {
         const edited = await editRecipient("recipient-edit", getColumnNames(recipients), recipients["emailColumn"], cells);
         if (edited !== null) {
-            change({ "rows": recipients["rows"].map((row) => row === cells ? edited : row), "isEdited": true });
+            change({ "rows": recipients["rows"].map((row) => row === cells ? edited : row) });
         }
     };
 
     const remove = async (cells) => {
         const name = cells[recipients["emailColumn"]] || cells.filter(Boolean).join(", ");
-        if (await confirmAction("recipient-delete", "recipient-delete-question", name)) {
-            change({ "rows": recipients["rows"].filter((row) => row !== cells), "isEdited": true });
+        if (await confirmDelete("recipient-delete", "recipient-delete-question", name)) {
+            change({ "rows": recipients["rows"].filter((row) => row !== cells) });
         }
     };
 
-    // Shows another list, returns whether the user agreed with it.
-    // A file can be read again, but a pasted text and what was done by hand would be lost.
-    const replace = async (title, name, loaded) => {
-        const isAccepted = !recipients["isEdited"] || recipients["rows"].length === 0
-            || await confirmAction(title, "recipients-replace-question", name, "replace");
-        if (isAccepted) {
+    // New recipients are at the end of the shown page
+    const showEnd = () => table.tBodies[0].lastElementChild.scrollIntoView({ "block": "nearest" });
+
+    const formatCount = ({ length }) => `${length} ${text("recipients-count")}`;
+
+    // Shows the loaded recipients instead of the current ones or after them, returns whether the user chose one of these
+    const load = async (title, name, loaded) => {
+        const { length } = recipients["rows"];
+        let action = "replace";
+        if (length > 0) {
+            setText(dialog.querySelector("h5"), title);
+            dialog.querySelector(".name").textContent = name;
+            action = await openDialog(dialog);
+        }
+        if (action === "add") {
+            // The first new recipient is on this page
+            page = Math.floor(length / PAGE_SIZE);
+            change(addRecipients(recipients, loaded));
+            showEnd();
+        } else if (action === "replace") {
             page = 0;
             change(loaded);
         }
-        return isAccepted;
+        return action !== "";
     };
-    const openText = setupRecipientsText((loaded) => {
-        const count = `${loaded["rows"].length} ${text("recipients-count")}`;
-        return replace("recipients-text", count, { ...loaded, "isEdited": true });
-    });
+    const openText = setupRecipientsText((loaded) => load("recipients-text", formatCount(loaded["rows"]), loaded));
 
     addButton.addEventListener("click", async () => {
         // The first recipient of an empty list also gives the columns
@@ -137,8 +149,8 @@ export const setupRecipients = (onChange) => {
         if (added !== null) {
             // It is at the end of the last page
             page = Infinity;
-            change({ "header": header, "emailColumn": emailColumn, "rows": [...rows, added], "isEdited": true });
-            table.tBodies[0].lastElementChild.scrollIntoView({ "block": "nearest" });
+            change({ "header": header, "emailColumn": emailColumn, "rows": [...rows, added] });
+            showEnd();
         }
     });
     document.getElementById("recipients-paste").addEventListener("click", openText);
@@ -151,7 +163,7 @@ export const setupRecipients = (onChange) => {
                 showMessage(text("error-no-email"));
             } else if (openedFor === jobId) {
                 // Another job can be opened while a big file is read
-                await replace("recipients-open", opened.name, { ...loaded, "isEdited": false });
+                await load("recipients-open", `${opened.name} – ${formatCount(loaded["rows"])}`, loaded);
             }
         } catch (error) {
             showError(text("error-open-file"), error);
@@ -169,8 +181,7 @@ export const setupRecipients = (onChange) => {
             const found = find(recipients);
             const emails = found.map((row) => row[recipients["emailColumn"]]).filter(Boolean);
             const listed = emails.length > MAX_LISTED ? [...emails.slice(0, MAX_LISTED), "…"] : emails;
-            const count = `${found.length} ${text("recipients-count")}`;
-            if (await confirmAction(title, question, [count, ...listed].join("\n"))) {
+            if (await confirmDelete(title, question, [formatCount(found), ...listed].join("\n"))) {
                 const removed = new Set(found);
                 await change({ "rows": recipients["rows"].filter((row) => !removed.has(row)) });
             }

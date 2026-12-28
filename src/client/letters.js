@@ -1,15 +1,33 @@
 import { getTable, write } from "./database.js";
+import { packImages, unpackImages } from "./images.js";
 import idb from "./libs/easy-idb/idb.min.js";
 
-const TABLE = "letters";
+const TABLES = ["letters", "images"];
 
 // The message of a job, its text is HTML
 export const EMPTY_LETTER = { "subject": "", "html": "", "priority": "normal" };
 
-export const saveLetter = (jobId, letter) => write([TABLE], (table) => idb.RowSet(table, [[jobId, letter]]));
+// The names of the images that are already stored for the jobs
+const storedImages = new Map();
+
+const getNames = (images) => images.map(({ id }) => id).sort().join();
+
+export const saveLetter = async (jobId, letter) => {
+    const { html, images } = packImages(letter["html"]);
+    const names = getNames(images);
+    // They can be big, so they are not written again while the user is typing
+    const hasNewImages = storedImages.get(jobId) !== names;
+    await write(TABLES, (letterTable, imageTable) => Promise.all([
+        idb.RowSet(letterTable, [[jobId, { ...letter, "html": html }]]),
+        hasNewImages && idb.RowSet(imageTable, [[jobId, images]])
+    ]));
+    storedImages.set(jobId, names);
+};
 
 export const loadLetter = async (jobId) => {
-    const [letter] = await idb.RowGet(getTable(TABLE), [jobId]);
+    const [[stored], [images = []]] = await Promise.all(TABLES.map((table) => idb.RowGet(getTable(table), [jobId])));
+    storedImages.set(jobId, getNames(images));
     // The messages of the earlier versions had no priority
-    return { ...EMPTY_LETTER, ...letter };
+    const letter = { ...EMPTY_LETTER, ...stored };
+    return { ...letter, "html": unpackImages(letter["html"], images) };
 };

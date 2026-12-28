@@ -1,3 +1,4 @@
+import { packImages } from "./images.js";
 import { text } from "./language.js";
 import { setupEditor } from "./letter-editor.js";
 import { EMPTY_LETTER, loadLetter, saveLetter } from "./letters.js";
@@ -21,8 +22,9 @@ const readParts = (root) => {
     return { "content": content, "parts": parts };
 };
 
-// The step of a job where its message is written, returns the functions that show the message and the placeholders
-export const setupLetter = () => {
+// The step of a job where its message is written, returns the functions that show the message and the placeholders.
+// The attachments need to know about the images, because there is one limit for all files of a message.
+export const setupLetter = ({ hasPlace, setImages }) => {
     const subject = document.getElementById("letter-subject");
     const priority = document.getElementById("letter-priority");
     const root = document.getElementById("letter-text");
@@ -103,25 +105,23 @@ export const setupLetter = () => {
         subject.parentElement.classList.toggle("invalid", showWrong(subject.parentElement, findPlaceholders(subject.value, names)));
     };
 
-    const change = () => {
+    const showChanges = () => {
         showPlaceholders();
+        setImages(packImages(editor.read())["images"]);
+    };
+    const change = () => {
+        showChanges();
         save();
     };
-    const editor = setupEditor(change);
+    const editor = setupEditor(change, hasPlace);
     subject.addEventListener("input", change);
     priority.addEventListener("change", save);
-    // The last change can still wait for an earlier one when the window is closed
-    addEventListener("beforeunload", () => {
-        for (const [id, letter] of pending) {
-            saveLetter(id, letter);
-        }
-    });
 
     const show = (letter) => {
         subject.value = letter["subject"];
         priority.value = letter["priority"];
         editor.show(letter["html"]);
-        showPlaceholders();
+        showChanges();
     };
 
     const insertIntoSubject = (placeholder) => {
@@ -166,7 +166,8 @@ export const setupLetter = () => {
             jobId = null;
             show(EMPTY_LETTER);
             try {
-                const letter = await loadLetter(job["id"]);
+                // The last change can still wait for an earlier one when the same job is opened again
+                const letter = pending.get(job["id"]) ?? await loadLetter(job["id"]);
                 // Another job can be opened while a long message is loaded
                 if (openedId === job["id"]) {
                     show(letter);

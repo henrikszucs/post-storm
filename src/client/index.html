@@ -2,7 +2,7 @@
 <html lang="hu">
     <head>
         <meta charset="UTF-8">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://cdn.jsdelivr.net">
         <title>Post Storm</title>
         <link rel="stylesheet" href="libs/beercss/beer.min.css">
         <link rel="stylesheet" href="index.css">
@@ -220,12 +220,23 @@
                                     <i>link</i>
                                     <div class="tooltip bottom" data-text="link"></div>
                                 </button>
+                                <button class="circle transparent" name="image" data-label="image">
+                                    <i>image</i>
+                                    <div class="tooltip bottom" data-text="image"></div>
+                                </button>
                                 <button class="circle transparent" name="clear" data-label="clear-format">
                                     <i>format_clear</i>
                                     <div class="tooltip bottom" data-text="clear-format"></div>
                                 </button>
                             </nav>
                             <div id="letter-text" role="textbox" aria-multiline="true" data-label="letter"></div>
+                            <div id="letter-frame" hidden>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <input type="file" id="letter-file" accept="image/*" multiple hidden>
                             <p class="error-text" id="letter-wrong"><span data-text="placeholders-wrong"></span> <span class="names"></span></p>
                             <nav class="wrap right-align">
                                 <h6 class="max left-align" data-text="attachments"></h6>
@@ -664,6 +675,19 @@
             </form>
         </dialog>
 
+        <dialog id="recipients-load">
+            <h5></h5>
+            <p data-text="recipients-load-question"></p>
+            <p class="name bold"></p>
+            <form method="dialog">
+                <nav class="right-align">
+                    <button class="border" data-text="cancel"></button>
+                    <button class="border" value="replace" data-text="replace"></button>
+                    <button value="add" data-text="add"></button>
+                </nav>
+            </form>
+        </dialog>
+
         <dialog id="confirm">
             <h5></h5>
             <p></p>
@@ -671,7 +695,7 @@
             <form method="dialog">
                 <nav class="right-align">
                     <button class="border" data-text="cancel"></button>
-                    <button value="yes"></button>
+                    <button value="yes" data-text="delete"></button>
                 </nav>
             </form>
         </dialog>

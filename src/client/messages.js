@@ -25,12 +25,11 @@ export const openDialog = async (dialog) => {
     return dialog.returnValue;
 };
 
-// Asks the user before something is lost, the name tells what it is
-export const confirmAction = async (title, question, name, action = "delete") => {
+// Asks the user before something is deleted, the name tells what it is
+export const confirmDelete = async (title, question, name) => {
     const dialog = document.getElementById("confirm");
     setText(dialog.querySelector("h5"), title);
     setText(dialog.querySelector("p"), question);
-    setText(dialog.querySelector("[value=yes]"), action);
     dialog.querySelector(".name").textContent = name;
     return await openDialog(dialog) === "yes";
 };

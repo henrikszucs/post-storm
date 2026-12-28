@@ -1,6 +1,6 @@
 import { PAGE_SIZE, createJob, deleteJobs, loadJobs } from "./jobs.js";
 import { formatDate, text, translate } from "./language.js";
-import { confirmAction, showError } from "./messages.js";
+import { confirmDelete, showError } from "./messages.js";
 import { setupPager } from "./pager.js";
 
 // The list of the jobs, returns the function that shows it
@@ -75,7 +75,7 @@ export const setupJobList = (openJob) => {
     deleteButton.addEventListener("click", async () => {
         const [name] = selected.values();
         const names = selected.size === 1 ? name : `${selected.size} ${text("jobs-count")}`;
-        if (!await confirmAction("jobs-delete", "jobs-delete-question", names)) {
+        if (!await confirmDelete("jobs-delete", "jobs-delete-question", names)) {
             return;
         }
         try {

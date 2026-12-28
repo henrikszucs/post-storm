@@ -1,8 +1,8 @@
-import { openDatabase } from "./database.js";
+import { isWriting, openDatabase } from "./database.js";
 import { setupJobList } from "./job-list.js";
 import { setupJobPage } from "./job-page.js";
 import { setLanguage, setText, text, translate } from "./language.js";
-import { confirmAction, showError, showMessage } from "./messages.js";
+import { confirmDelete, showError, showMessage } from "./messages.js";
 import { DEFAULT_SETTINGS, DEFAULT_SPEED, loadSettings, saveSetting } from "./settings.js";
 
 // Every other error of a test is test-failed
@@ -142,7 +142,7 @@ const setupConnections = (settings, providerPorts) => {
     };
 
     const deleteConnection = async (connection, row) => {
-        if (!await confirmAction("connection-delete", "connection-delete-question", connection["user"])) {
+        if (!await confirmDelete("connection-delete", "connection-delete-question", connection["user"])) {
             return;
         }
         try {
@@ -238,6 +238,14 @@ const start = async () => {
     await showJobs();
     document.getElementById("version").textContent = await electron.getVersion();
 };
+
+// Closing would stop what is still being written, so the window only closes after that
+addEventListener("beforeunload", (event) => {
+    if (isWriting()) {
+        event.preventDefault();
+        setTimeout(() => close(), 50);
+    }
+});
 
 // The window is hidden until then
 start().finally(() => electron.ready());

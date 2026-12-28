@@ -12,9 +12,9 @@ export const setupJobPage = (settings, showJobs) => {
     const senders = document.getElementById("senders");
     const template = document.getElementById("sender-row");
     const steps = Array.from(document.querySelectorAll("#job nav.left a"), (link) => link.dataset["ui"]);
-    const { showLetter, setRecipients } = setupLetter();
+    const { showAttachments, hasPlace, setImages } = setupAttachments();
+    const { showLetter, setRecipients } = setupLetter({ hasPlace, setImages });
     const showRecipients = setupRecipients(setRecipients);
-    const showAttachments = setupAttachments();
     let job = { "senders": [] };
     let oldName = "";
 

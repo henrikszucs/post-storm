@@ -295,6 +295,60 @@ h6 {
     outline-offset: -.125rem;
 }
 
+/* Around the selected image, its corners change the size */
+#letter-frame {
+    position: absolute;
+    margin: 0;
+    border-radius: 0;
+    outline: .125rem solid var(--primary);
+    pointer-events: none;
+}
+
+/* The frame shows it better than the color of the browser */
+#letter-text:has(+ #letter-frame:not([hidden])) ::selection {
+    background-color: transparent;
+}
+
+#letter-frame > span {
+    position: absolute;
+    inline-size: .875rem;
+    block-size: .875rem;
+    border: .125rem solid #fff;
+    border-radius: 50%;
+    background-color: var(--primary);
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#letter-frame > span:nth-child(-n + 2) {
+    inset-block-start: -.4375rem;
+}
+
+#letter-frame > span:nth-child(n + 3) {
+    inset-block-end: -.4375rem;
+}
+
+#letter-frame > span:nth-child(odd) {
+    inset-inline-start: -.4375rem;
+}
+
+#letter-frame > span:nth-child(even) {
+    inset-inline-end: -.4375rem;
+}
+
+#letter-frame > span:is(:first-child, :last-child) {
+    cursor: nwse-resize;
+}
+
+#letter-frame > span:not(:first-child, :last-child) {
+    cursor: nesw-resize;
+}
+
+/* The page would move away from the mouse, because the browser keeps the text beside the image in its place */
+html:has(#letter-frame:active) {
+    overflow-anchor: none;
+}
+
 ::highlight(placeholder) {
     background-color: #c8e6c9;
 }

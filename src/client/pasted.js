@@ -1,5 +1,10 @@
+import { createImage, findRtfImages, parseText, readImage, registerImage } from "./images.js";
+
 // These have no text for a message, and some of them would load something
-const REMOVED = ["audio", "button", "img", "input", "math", "picture", "select", "svg", "textarea", "video"];
+const SANITIZER = { "removeElements": ["audio", "button", "input", "math", "picture", "select", "svg", "textarea", "video"] };
+
+// An image that is in the text itself, or a file of Word
+const TAKEN_IMAGE = /<img\b[^>]*\ssrc="?(?:data|file):/i;
 
 // The sizes of the toolbar, everything between small and large is a normal text
 const getSize = (pixels) => {
@@ -28,6 +33,49 @@ const getColor = (color) => {
 // Windows puts what was copied into a whole page, but the spaces around it are not a part of the text
 const trimPage = (html) => html.replace(/^.*?<!--StartFragment-->|<!--EndFragment-->.*$/gis, (part) => part.replace(/>\s+/g, ">"));
 
+export const hasTakenImages = (html) => TAKEN_IMAGE.test(html);
+
+const readDataUrl = (url) => {
+    const [, type, bytes] = /^data:([^;,]+)[^,]*;base64,(.*)$/s.exec(url);
+    return new Blob([Uint8Array.fromBase64(decodeURIComponent(bytes))], { "type": type });
+};
+
+// Takes over the images that a copied text has with itself, returns the text with their new addresses.
+// The others are only addresses in it, those are left out later.
+export const takeImages = async (html, rtf) => {
+    const page = Document.parseHTML(trimPage(html), { "sanitizer": SANITIZER });
+    // Word only writes the places of its files into this format, but the same images are in the other one
+    const places = Array.from(page.images).filter(({ src }) => src.startsWith("file:"));
+    const rtfImages = findRtfImages(rtf);
+    const getFile = (element) => {
+        if (element.src.startsWith("data:")) {
+            return readDataUrl(element.src);
+        }
+        const rtfImage = rtfImages[places.indexOf(element)];
+        return rtfImage === undefined || places.length !== rtfImages.length
+            ? null
+            : new Blob([Uint8Array.fromHex(rtfImage["bytes"])], { "type": rtfImage["type"] });
+    };
+
+    await Promise.all(Array.from(page.images, async (element) => {
+        try {
+            const file = getFile(element);
+            const image = file && await readImage(file);
+            // A web page can have an empty point until the real image is loaded
+            if (image?.["width"] > 1) {
+                element.src = registerImage(image);
+                if (!element.hasAttribute("width")) {
+                    element.width = image["width"];
+                }
+            }
+        } catch (error) {
+            // The user is told that it is left out when the text gets into the message
+            console.error(error);
+        }
+    }));
+    return page.documentElement.innerHTML;
+};
+
 const createSpan = (name, style) => {
     const span = document.createElement("span");
     span.className = name;
@@ -43,7 +91,7 @@ export const readPasted = (html) => {
     const host = document.createElement("div");
     host.style.cssText = "all: initial; display: none; font-size: 16px";
     const page = host.attachShadow({ "mode": "open" });
-    page.setHTML(trimPage(html), { "sanitizer": { "removeElements": REMOVED } });
+    page.append(parseText(trimPage(html), SANITIZER));
     document.body.append(host);
 
     // The next text gets into this line, or into a new one when it is null
@@ -52,6 +100,7 @@ export const readPasted = (html) => {
     let last = null;
     let needsBreak = false;
     let hasMargin = false;
+    let isAfterImage = false;
     let startsWithSpace = false;
 
     const endLine = () => {
@@ -101,6 +150,7 @@ export const readPasted = (html) => {
         ].filter(Boolean);
         const key = formats.map((format) => format.outerHTML).join("");
         const target = getLine(list, style);
+        isAfterImage = false;
         // A text with the same formats continues the last one
         if (last?.["key"] === key) {
             last["text"].appendData(data);
@@ -111,6 +161,21 @@ export const readPasted = (html) => {
             format.append(content);
             return format;
         }, last["text"]));
+    };
+
+    const addImage = (element, style, { list, link }) => {
+        // It keeps its size, but a part of a page is not a size in a message
+        const image = createImage(element.src, style.width.endsWith("px") ? parseFloat(style.width) : undefined);
+        const target = getLine(list, style);
+        if (link === null) {
+            target.append(image);
+        } else {
+            const anchor = Object.assign(document.createElement("a"), { "href": link });
+            anchor.append(image);
+            target.append(anchor);
+        }
+        last = null;
+        isAfterImage = true;
     };
 
     const addBreak = (style, { list }) => {
@@ -130,7 +195,7 @@ export const readPasted = (html) => {
             }
             return;
         }
-        const isAfterSpace = line === null || / $/.test(line.textContent) || line.lastChild?.nodeName === "BR";
+        const isAfterSpace = line === null || !isAfterImage && / $/.test(line.textContent) || line.lastChild?.nodeName === "BR";
         const text = data.replace(/[ \t\r\n]+/g, " ").replace(/^ /, isAfterSpace ? "" : " ");
         startsWithSpace ||= line === null && /^[ \t\r\n]/.test(data);
         if (text !== "") {
@@ -151,6 +216,10 @@ export const readPasted = (html) => {
         }
         if (element.nodeName === "BR") {
             addBreak(style, context);
+            return;
+        }
+        if (element.nodeName === "IMG") {
+            addImage(element, style, context);
             return;
         }
         const isList = element.nodeName === "UL" || element.nodeName === "OL";

@@ -59,6 +59,42 @@ export const readEmails = (text, columnName) => {
     return emails.some(isEmail) ? { "header": [columnName], "emailColumn": 0, "rows": emails.map((email) => [email]) } : null;
 };
 
+const getHeader = ({ header, rows }) => [...header ?? rows[0].map(() => "")];
+
+const isSameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+// Adds the recipients of another list to the end of the current one and returns them together
+export const addRecipients = (current, added) => {
+    const { emailColumn } = current;
+    const header = getHeader(current);
+    const names = getHeader(added);
+    // The addresses belong together, with the same name or without it
+    const sameEmail = names.findIndex((name) => name !== "" && isSameName(name, header[emailColumn]));
+    const addedEmail = sameEmail === -1 ? added["emailColumn"] : sameEmail;
+
+    // The other columns also belong together when they have the same name. Without names the same order is
+    // expected, but only when the addresses are at the same place. What is left gets a new column.
+    const hasSameOrder = (current["header"] === null || added["header"] === null) && addedEmail === emailColumn;
+    const free = new Set(header.keys());
+    free.delete(emailColumn);
+    const places = names.map((name, column) => {
+        if (column === addedEmail) {
+            return emailColumn;
+        }
+        const place = hasSameOrder ? column : header.findIndex((item, index) => free.has(index) && isSameName(item, name));
+        return free.delete(place) ? place : header.push(name) - 1;
+    });
+
+    const merged = header.map((name, place) => name || (names[places.indexOf(place)] ?? ""));
+    const extend = (row) => [...row, ...Array(merged.length - row.length).fill("")];
+    const move = (row) => merged.map((_, place) => row[places.indexOf(place)] ?? "");
+    return {
+        "header": merged.some(Boolean) ? merged : null,
+        "emailColumn": emailColumn,
+        "rows": [...current["rows"].map(extend), ...added["rows"].map(move)]
+    };
+};
+
 export const findInvalid = ({ emailColumn, rows }) => rows.filter((row) => !isEmail(row[emailColumn]));
 
 // Every address after its first one, upper and lower case letters are the same

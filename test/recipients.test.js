@@ -84,6 +84,36 @@ test("a text without any email address is refused", async () => {
     }
 });
 
+test("another list can be added to the current one", async () => {
+    const { addRecipients } = await import("../src/client/recipients.js");
+    const list = (header, emailColumn, ...rows) => ({ "header": header, "emailColumn": emailColumn, "rows": rows });
+    const named = list(["Name", "Email", "City"], 1, ["Anna", "a@b.hu", "Pécs"]);
+    const unnamed = list(null, 1, ["Anna", "a@b.hu"]);
+    const [anna] = named["rows"];
+
+    // The columns are found by their names, in any order
+    assert.deepEqual(addRecipients(named, list(["CITY", "email", "Name"], 1, ["Győr", "c@b.hu", "Cili"])), list(["Name", "Email", "City"], 1, anna, ["Cili", "c@b.hu", "Győr"]));
+    // The addresses belong together with another name too, a column that is only in one of the lists is empty in the other
+    assert.deepEqual(addRecipients(named, list(["E-mail", "Phone", "Name"], 0, ["c@b.hu", "1", "Cili"])), list(["Name", "Email", "City", "Phone"], 1, [...anna, ""], ["Cili", "c@b.hu", "", "1"]));
+    assert.deepEqual(addRecipients(named, list(["Email"], 0, ["c@b.hu"], ["d@b.hu"])), list(["Name", "Email", "City"], 1, anna, ["", "c@b.hu", ""], ["", "d@b.hu", ""]));
+    // The user chose the address for the current list, the same column is used from the other one
+    assert.deepEqual(addRecipients(list(["Email", "Other"], 1, ["a@b.hu", "x@b.hu"]), list(["Email", "Other"], 0, ["c@b.hu", "y@b.hu"])), list(["Email", "Other"], 1, ["a@b.hu", "x@b.hu"], ["c@b.hu", "y@b.hu"]));
+    // Nothing is lost when a name is there more than once
+    assert.deepEqual(addRecipients(list(["Tel", "Email", "Tel"], 1, ["1", "a@b.hu", "2"]), list(["Tel", "Tel", "Tel", "Email"], 3, ["3", "4", "5", "c@b.hu"])), list(["Tel", "Email", "Tel", "Tel"], 1, ["1", "a@b.hu", "2", ""], ["3", "c@b.hu", "4", "5"]));
+    assert.deepEqual(addRecipients(list(["", "Email"], 1, ["1", "a@b.hu"]), list(["", "Email"], 1, ["2", "c@b.hu"])), list(["", "Email"], 1, ["1", "a@b.hu"], ["2", "c@b.hu"]));
+
+    // Without names the order is the same when the addresses are at the same place
+    assert.deepEqual(addRecipients(unnamed, list(null, 1, ["Cili", "c@b.hu", "x"])), list(null, 1, ["Anna", "a@b.hu", ""], ["Cili", "c@b.hu", "x"]));
+    assert.deepEqual(addRecipients(named, list(null, 1, ["Cili", "c@b.hu"])), list(["Name", "Email", "City"], 1, anna, ["Cili", "c@b.hu", ""]));
+    assert.deepEqual(addRecipients(unnamed, list(["Name", "Email", "City"], 1, ["Cili", "c@b.hu", "Győr"])), list(["Name", "Email", "City"], 1, ["Anna", "a@b.hu", ""], ["Cili", "c@b.hu", "Győr"]));
+    // Otherwise it is not known what the columns are, so they are not mixed
+    assert.deepEqual(addRecipients(named, list(null, 0, ["c@b.hu", "Cili"])), list(["Name", "Email", "City", ""], 1, [...anna, ""], ["", "c@b.hu", "", "Cili"]));
+    assert.deepEqual(addRecipients(unnamed, list(["Email", "Name"], 0, ["c@b.hu", "Cili"])), list(["", "Email", "Name"], 1, ["Anna", "a@b.hu", ""], ["", "c@b.hu", "Cili"]));
+
+    // The lists themselves do not change
+    assert.deepEqual([named["header"], named["rows"], unnamed["rows"]], [["Name", "Email", "City"], [["Anna", "a@b.hu", "Pécs"]], [["Anna", "a@b.hu"]]]);
+});
+
 test("invalid and repeated addresses are found", async () => {
     const { findDuplicates, findInvalid } = await import("../src/client/recipients.js");
     const rows = [["1", "a@b.hu"], ["2", "A@B.hu"], ["3", ""], ["4", "bad"], ["5", ""], ["6", "c@b.hu"], ["7", "a@b.hu"], ["8", "bad"]];
