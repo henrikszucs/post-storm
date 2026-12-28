@@ -9,6 +9,12 @@ contextBridge.exposeInMainWorld("electron", {
     "encrypt": (text) => ipcRenderer.invoke("encrypt", text),
     "getProviderPorts": () => ipcRenderer.invoke("get-provider-ports"),
     "testConnection": (connection) => ipcRenderer.invoke("test-connection", connection),
+    "connect": (connection) => ipcRenderer.invoke("connect", connection),
+    "sendMessage": (connection, message) => ipcRenderer.invoke("send-message", connection, message),
+    "disconnect": (id) => ipcRenderer.invoke("disconnect", id),
+    "setSending": (isSending) => ipcRenderer.invoke("set-sending", isSending),
     "setAutostart": (enabled) => ipcRenderer.invoke("set-autostart", enabled),
-    "setTray": (texts) => ipcRenderer.invoke("set-tray", texts)
+    "setTray": (texts) => ipcRenderer.invoke("set-tray", texts),
+    "onQuit": (listener) => ipcRenderer.on("quit", () => listener()),
+    "quit": () => ipcRenderer.invoke("quit")
 });

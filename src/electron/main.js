@@ -1,8 +1,8 @@
 "use strict";
-const { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, protocol, safeStorage, screen, Tray } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, powerSaveBlocker, protocol, safeStorage, screen, Tray } = require("electron");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { PROVIDER_PORTS, testConnection } = require("./mail.js");
+const { PROVIDER_PORTS, connect, disconnect, sendMessage, testConnection } = require("./mail.js");
 
 const CLIENT_PATH = path.join(__dirname, "..", "client");
 // The browser stores the settings under this address, so changing it would lose them
@@ -12,6 +12,8 @@ const IS_AUTOSTARTED = process.argv.includes("--hidden");
 
 let tray = null;
 let isQuitting = false;
+// Keeps the computer awake while messages are being sent, otherwise it is null
+let sendingBlocker = null;
 
 // Serves the files of the client, and nothing from outside its folder
 const serveClient = (request) => {
@@ -65,6 +67,12 @@ const createMainWindow = () => {
         if (tray !== null && !isQuitting) {
             event.preventDefault();
             win.hide();
+        } else if (sendingBlocker !== null && !win.webContents.isCrashed()) {
+            // The page asks the user first, and it quits when the last message is finished
+            event.preventDefault();
+            isQuitting = false;
+            showWindow(win);
+            win.webContents.send("quit");
         }
     });
     win.loadURL(CLIENT_URL + "index.html");
@@ -97,6 +105,38 @@ const setTray = (win, texts) => {
     ]));
 };
 
+const setSending = (win, isSending) => {
+    // The page sends the messages, but the browser would slow it down while its window is hidden
+    win.webContents.setBackgroundThrottling(!isSending);
+    if (isSending && sendingBlocker === null) {
+        sendingBlocker = powerSaveBlocker.start("prevent-app-suspension");
+    } else if (!isSending && sendingBlocker !== null) {
+        powerSaveBlocker.stop(sendingBlocker);
+        sendingBlocker = null;
+    }
+};
+
+// The page only knows the encrypted password
+const decrypt = async (connection) => {
+    const { result } = await safeStorage.decryptStringAsync(Buffer.from(connection["password"], "base64"));
+    return { ...connection, "password": result };
+};
+
+// Returns the error of a connection or null, because a thrown one would lose its code on the way to the page
+const findError = async (task) => {
+    try {
+        await task();
+        return null;
+    } catch (error) {
+        return {
+            "code": error.code,
+            "message": error.message,
+            // It is the same until the settings of the connection are changed
+            "isPermanent": error.permanent ?? error.code === "EAUTH"
+        };
+    }
+};
+
 const setAutostart = (enabled) => {
     const command = {
         "path": process.execPath,
@@ -126,18 +166,14 @@ const start = () => {
         return encrypted.toString("base64");
     });
     ipcMain.handle("get-provider-ports", () => PROVIDER_PORTS);
-    ipcMain.handle("test-connection", async (event, connection) => {
-        try {
-            const { result } = await safeStorage.decryptStringAsync(Buffer.from(connection["password"], "base64"));
-            await testConnection({ ...connection, "password": result });
-            return null;
-        } catch (error) {
-            // A thrown error would lose its code on the way to the page
-            return { "code": error.code, "message": error.message };
-        }
-    });
+    ipcMain.handle("test-connection", (event, connection) => findError(async () => testConnection(await decrypt(connection))));
+    ipcMain.handle("connect", (event, connection) => findError(async () => connect(await decrypt(connection))));
+    ipcMain.handle("send-message", (event, connection, message) => sendMessage(connection, message));
+    ipcMain.handle("disconnect", (event, id) => disconnect(id));
+    ipcMain.handle("set-sending", (event, isSending) => setSending(win, isSending));
     ipcMain.handle("set-autostart", (event, enabled) => setAutostart(enabled));
     ipcMain.handle("set-tray", (event, texts) => setTray(win, texts));
+    ipcMain.handle("quit", () => app.quit());
 
     const win = createMainWindow();
     app.on("second-instance", () => showWindow(win));

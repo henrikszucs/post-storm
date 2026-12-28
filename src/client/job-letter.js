@@ -3,24 +3,7 @@ import { text } from "./language.js";
 import { setupEditor } from "./letter-editor.js";
 import { EMPTY_LETTER, loadLetter, saveLetter } from "./letters.js";
 import { showError } from "./messages.js";
-import { findPlaceholders, getNames } from "./placeholders.js";
-
-// The text of the editor in one piece, with the place of its parts
-const readParts = (root) => {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-    const parts = [];
-    let content = "";
-    while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (node instanceof Text) {
-            parts.push({ "node": node, "start": content.length });
-            content += node.data;
-        } else if (/^(?:BLOCKQUOTE|BR|DIV|LI|OL|UL)$/.test(node.nodeName)) {
-            content += "\n";
-        }
-    }
-    return { "content": content, "parts": parts };
-};
+import { findInElement, findInLinks, findPlaceholders, getNames } from "./placeholders.js";
 
 // The step of a job where its message is written, returns the functions that show the message and the placeholders.
 // The attachments need to know about the images, because there is one limit for all files of a message.
@@ -74,34 +57,14 @@ export const setupLetter = ({ hasPlace, setImages }) => {
     };
 
     const showPlaceholders = () => {
-        const { content, parts } = readParts(root);
-        const inText = findPlaceholders(content, names);
+        const inText = findInElement(root, names);
         for (const highlight of Object.values(highlights)) {
             highlight.clear();
         }
-        // The placeholders are in order, so the parts are only read once
-        let index = 0;
-        const getPart = (position) => {
-            while (parts[index + 1]?.["start"] <= position) {
-                index++;
-            }
-            return parts[index];
-        };
         for (const placeholder of inText) {
-            const { start } = placeholder;
-            const end = start + placeholder["text"].length;
-            const first = getPart(start);
-            const last = getPart(end - 1);
-            highlights[isWrong(placeholder) ? "wrong-placeholder" : "placeholder"].add(new StaticRange({
-                "startContainer": first["node"],
-                "startOffset": start - first["start"],
-                "endContainer": last["node"],
-                "endOffset": end - last["start"]
-            }));
+            highlights[isWrong(placeholder) ? "wrong-placeholder" : "placeholder"].add(placeholder["range"]);
         }
-        // The address of a link can also have placeholders
-        const inLinks = Array.from(root.querySelectorAll("a"), (link) => findPlaceholders(link.getAttribute("href"), names)).flat();
-        wrongInText.hidden = !showWrong(wrongInText, [...inText, ...inLinks]);
+        wrongInText.hidden = !showWrong(wrongInText, [...inText, ...findInLinks(root, names)]);
         subject.parentElement.classList.toggle("invalid", showWrong(subject.parentElement, findPlaceholders(subject.value, names)));
     };
 

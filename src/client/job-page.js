@@ -1,22 +1,27 @@
 import { setupAttachments } from "./job-attachments.js";
 import { setupLetter } from "./job-letter.js";
 import { setupRecipients } from "./job-recipients.js";
+import { setupStatus } from "./job-status.js";
 import { saveJob } from "./jobs.js";
 import { text, translate } from "./language.js";
 import { showError } from "./messages.js";
 
 // The page where the user goes through the steps of a job, returns the function that opens one
-export const setupJobPage = (settings, showJobs) => {
+export const setupJobPage = (settings, sending, showJobs) => {
     const settingsDialog = document.getElementById("settings");
     const name = document.getElementById("job-name");
     const senders = document.getElementById("senders");
     const template = document.getElementById("sender-row");
-    const steps = Array.from(document.querySelectorAll("#job nav.left a"), (link) => link.dataset["ui"]);
+    const backButton = document.getElementById("job-back");
+    const links = Array.from(document.querySelectorAll("#job nav.left a"));
+    const steps = links.map((link) => link.dataset["ui"]);
     const { showAttachments, hasPlace, setImages } = setupAttachments();
     const { showLetter, setRecipients } = setupLetter({ hasPlace, setImages });
     const showRecipients = setupRecipients(setRecipients);
+    const showStatus = setupStatus(settings, sending, () => showRecipients(job));
     let job = { "senders": [] };
     let oldName = "";
+    let isLocked = false;
 
     const save = async (changes) => {
         Object.assign(job, changes);
@@ -37,9 +42,24 @@ export const setupJobPage = (settings, showJobs) => {
             row.querySelector(".user").textContent = connection["user"];
             row.querySelector(".server").textContent = [connection["host"], connection["from"]].filter(Boolean).join(" – ");
             row.querySelector(".speed").textContent = connection["speed"];
+            row.querySelector(".batch").textContent = connection["batch"];
             translate(row);
             return row;
         }));
+    };
+
+    // Only the last step can be used while the job is being sent
+    const lock = () => {
+        const wasLocked = isLocked;
+        isLocked = sending["getState"](job["id"]) !== null;
+        for (const link of links.slice(0, -1)) {
+            link.inert = isLocked;
+        }
+        backButton.hidden = isLocked;
+        if (wasLocked && !isLocked) {
+            // Who got the message is not in the list any more
+            showRecipients(job);
+        }
     };
 
     const showStep = (step) => {
@@ -69,7 +89,7 @@ export const setupJobPage = (settings, showJobs) => {
         "senders": Array.from(senders.querySelectorAll(":checked"), (checkbox) => checkbox.value)
     }));
     document.getElementById("job-close").addEventListener("click", showJobs);
-    document.getElementById("job-back").addEventListener("click", () => move(-1));
+    backButton.addEventListener("click", () => move(-1));
     document.getElementById("job-next").addEventListener("click", () => move(1));
     document.getElementById("job-connections").addEventListener("click", () => {
         ui("#settings-connections");
@@ -77,6 +97,11 @@ export const setupJobPage = (settings, showJobs) => {
     });
     // The connections could be changed there
     settingsDialog.addEventListener("close", showSenders);
+    sending["listen"]((id) => {
+        if (id === job["id"]) {
+            lock();
+        }
+    });
 
     return (openedJob, isNew = false) => {
         job = openedJob;
@@ -86,7 +111,10 @@ export const setupJobPage = (settings, showJobs) => {
         showRecipients(job);
         showLetter(job);
         showAttachments(job);
-        showStep(steps[0]);
+        showStatus(job);
+        isLocked = false;
+        lock();
+        showStep(steps.at(isLocked ? -1 : 0));
         ui("#job");
         if (isNew) {
             // The name can only get the focus when the page is already shown

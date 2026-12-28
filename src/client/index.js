@@ -1,16 +1,18 @@
+import { getErrorText } from "./connection-errors.js";
 import { isWriting, openDatabase } from "./database.js";
 import { setupJobList } from "./job-list.js";
 import { setupJobPage } from "./job-page.js";
 import { setLanguage, setText, text, translate } from "./language.js";
-import { confirmDelete, showError, showMessage } from "./messages.js";
-import { DEFAULT_SETTINGS, DEFAULT_SPEED, loadSettings, saveSetting } from "./settings.js";
+import { prepareLetter } from "./letter-filling.js";
+import { confirmDelete, openDialog, showError, showMessage } from "./messages.js";
+import { setupSending } from "./sending.js";
+import { DEFAULT_BATCH, DEFAULT_SETTINGS, DEFAULT_SPEED, loadSettings, saveSetting } from "./settings.js";
 
-// Every other error of a test is test-failed
-const TEST_ERRORS = {
-    "EAUTH": "test-password",
-    "EDNS": "test-unknown-host",
-    "ETIMEDOUT": "test-timeout",
-    "ETLS": "test-encryption"
+// What is told about a number of a connection that is not in its range
+const RANGE_ERRORS = {
+    "port": "error-port",
+    "speed": "error-speed",
+    "batch": "error-batch"
 };
 
 const setupAppearance = async (settings) => {
@@ -78,7 +80,7 @@ const setupConnections = (settings, providerPorts) => {
     const template = document.getElementById("connection-row");
     const dialog = document.getElementById("connection");
     const form = dialog.querySelector("form");
-    const { host, port, user, password, from, speed } = form.elements;
+    const { host, port, user, password, from, speed, batch } = form.elements;
     const passwordEye = form.querySelector("i");
     // What the form is open for, both are null for a new connection
     let edited = { "connection": null, "row": null };
@@ -104,7 +106,7 @@ const setupConnections = (settings, providerPorts) => {
         if (error === null) {
             showResult("test-success", "green-text", "");
         } else {
-            showResult(TEST_ERRORS[error["code"]] ?? "test-failed", "error-text", error["message"]);
+            showResult(getErrorText(error), "error-text", error["message"]);
         }
         button.disabled = false;
     };
@@ -130,6 +132,7 @@ const setupConnections = (settings, providerPorts) => {
             user.value = connection["user"];
             from.value = connection["from"];
             speed.value = connection["speed"];
+            batch.value = connection["batch"];
         }
         // The saved password is never shown, an empty field keeps it
         password.required = connection === null;
@@ -159,6 +162,7 @@ const setupConnections = (settings, providerPorts) => {
         row.querySelector(".user").textContent = connection["user"];
         row.querySelector(".server").textContent = connection["from"] === "" ? server : `${server} – ${connection["from"]}`;
         row.querySelector(".speed").textContent = connection["speed"];
+        row.querySelector(".batch").textContent = connection["batch"];
         row.querySelector("[name=test]").addEventListener("click", () => testConnection(connection, row));
         row.querySelector("[name=edit]").addEventListener("click", () => openForm(connection, row));
         row.querySelector("[name=delete]").addEventListener("click", () => deleteConnection(connection, row));
@@ -167,6 +171,7 @@ const setupConnections = (settings, providerPorts) => {
     };
 
     speed.defaultValue = DEFAULT_SPEED;
+    batch.defaultValue = DEFAULT_BATCH;
     list.append(...settings["connections"].map(createRow));
     document.getElementById("connection-add").addEventListener("click", () => openForm(null, null));
     document.getElementById("connection-test-all").addEventListener("click", testAll);
@@ -188,8 +193,7 @@ const setupConnections = (settings, providerPorts) => {
     });
     // The browser would write these in the language of the system
     form.addEventListener("invalid", ({ target }) => {
-        const rangeError = target === port ? "error-port" : "error-speed";
-        target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : rangeError));
+        target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : RANGE_ERRORS[target.name]));
     }, true);
     form.addEventListener("input", ({ target }) => target.setCustomValidity(""));
     form.addEventListener("submit", async (event) => {
@@ -205,7 +209,8 @@ const setupConnections = (settings, providerPorts) => {
                 "user": user.value.trim(),
                 "password": password.value === "" ? connection["password"] : await electron.encrypt(password.value),
                 "from": from.value.trim(),
-                "speed": speed.valueAsNumber
+                "speed": speed.valueAsNumber,
+                "batch": batch.valueAsNumber
             };
             if (connection === null) {
                 await save([...settings["connections"], changed]);
@@ -223,6 +228,22 @@ const setupConnections = (settings, providerPorts) => {
     });
 };
 
+// Quitting stops the sending, so the user has to agree to it first
+const setupQuit = (sending) => {
+    const dialog = document.getElementById("quit");
+    electron.onQuit(async () => {
+        if (dialog.open || await openDialog(dialog) !== "yes") {
+            return;
+        }
+        // A message with big attachments can take long
+        setText(dialog.querySelector("p"), "sending-stopping");
+        dialog.querySelector("form").hidden = true;
+        dialog.showModal();
+        await sending["halt"]();
+        await electron.quit();
+    });
+};
+
 const start = async () => {
     let settings = DEFAULT_SETTINGS;
     try {
@@ -233,10 +254,20 @@ const start = async () => {
     }
     setupConnections(settings, await electron.getProviderPorts());
     await setupAppearance(settings);
-    const openJob = setupJobPage(settings, () => showJobs());
-    const showJobs = setupJobList(openJob);
+    const sending = setupSending(settings, prepareLetter);
+    sending["listen"]((id, error) => {
+        if (error !== undefined) {
+            showError(text("error-sending"), error);
+        }
+    });
+    document.getElementById("settings").addEventListener("close", sending["update"]);
+    setupQuit(sending);
+    const openJob = setupJobPage(settings, sending, () => showJobs());
+    const showJobs = setupJobList(sending, openJob);
     await showJobs();
     document.getElementById("version").textContent = await electron.getVersion();
+    // The window does not have to wait for this
+    sending["resume"]();
 };
 
 // Closing would stop what is still being written, so the window only closes after that

@@ -292,8 +292,29 @@
                             </menu>
                         </div>
                         <div class="page" id="job-status">
-                            <h6 data-text="status"></h6>
-                            <p data-text="step-empty"></p>
+                            <nav>
+                                <h6 class="max" data-text="status"></h6>
+                                <button class="border" id="sending-pause">
+                                    <i>pause</i>
+                                    <span data-text="pause"></span>
+                                </button>
+                                <button id="sending-start">
+                                    <i>send</i>
+                                    <span data-text="start"></span>
+                                </button>
+                            </nav>
+                            <progress id="sending-progress" data-label="status"></progress>
+                            <nav class="wrap" id="sending-numbers">
+                                <span class="bold" id="sending-state"></span>
+                                <span><span data-text="sending-waiting"></span> <span id="sending-waiting"></span></span>
+                                <span><span data-text="sending-time"></span> <span id="sending-time"></span></span>
+                            </nav>
+                            <p class="small-text" id="sending-way"></p>
+                            <ul class="error-text" id="sending-problems"></ul>
+                            <div class="grid">
+                                <div class="s12 l6" id="results-sent"></div>
+                                <div class="s12 l6" id="results-failed"></div>
+                            </div>
                         </div>
                         <nav class="right-align">
                             <button class="border" id="job-back" data-text="back"></button>
@@ -474,6 +495,7 @@
                 <div class="max wrap">
                     <div class="name"></div>
                     <div class="created small-text"></div>
+                    <div class="sending small-text primary-text"></div>
                 </div>
                 <button class="circle transparent" name="edit" data-label="edit">
                     <i>edit</i>
@@ -528,6 +550,33 @@
             </li>
         </template>
 
+        <template id="result-list">
+            <nav class="wrap right-align">
+                <h6 class="max left-align"><span class="title"></span> <span class="count"></span></h6>
+                <button class="border small" name="retry">
+                    <i>replay</i>
+                    <span data-text="results-retry"></span>
+                </button>
+                <button class="border small" name="clear">
+                    <i>delete</i>
+                    <span data-text="results-clear"></span>
+                </button>
+            </nav>
+            <ul class="list border"></ul>
+            <p class="center-align" data-text="results-empty"></p>
+            <nav class="center-align pages"></nav>
+        </template>
+
+        <template id="result-row">
+            <li>
+                <div class="max wrap">
+                    <div class="name"></div>
+                    <div class="details small-text"></div>
+                    <div class="reason small-text error-text"></div>
+                </div>
+            </li>
+        </template>
+
         <template id="sender-row">
             <li>
                 <label class="checkbox">
@@ -537,7 +586,7 @@
                 <div class="max wrap">
                     <div class="user"></div>
                     <div class="server small-text"></div>
-                    <div class="small-text"><span class="speed"></span> <span data-text="speed-unit"></span></div>
+                    <div class="small-text"><span class="speed"></span> <span data-text="speed-unit"></span>, <span class="batch"></span> <span data-text="batch-unit"></span></div>
                 </div>
             </li>
         </template>
@@ -547,7 +596,7 @@
                 <div class="max wrap">
                     <div class="user"></div>
                     <div class="server small-text"></div>
-                    <div class="small-text"><span class="speed"></span> <span data-text="speed-unit"></span></div>
+                    <div class="small-text"><span class="speed"></span> <span data-text="speed-unit"></span>, <span class="batch"></span> <span data-text="batch-unit"></span></div>
                     <div class="result" role="status"></div>
                     <div class="details small-text"></div>
                 </div>
@@ -588,13 +637,18 @@
                         <i class="front">visibility</i>
                         <output id="password-saved" data-text="password-saved" hidden></output>
                     </div>
-                    <div class="s8 field label border">
+                    <div class="s12 field label border">
                         <input type="text" name="from">
                         <label data-text="from"></label>
                     </div>
-                    <div class="s4 field label border">
+                    <div class="s6 field label border">
                         <input type="number" name="speed" min="1" max="100000" required>
                         <label data-text="speed"></label>
+                    </div>
+                    <div class="s6 field label border">
+                        <input type="number" name="batch" min="1" max="1000" required>
+                        <label data-text="batch"></label>
+                        <output data-text="batch-note"></output>
                     </div>
                 </div>
                 <nav class="right-align">
@@ -695,7 +749,18 @@
             <form method="dialog">
                 <nav class="right-align">
                     <button class="border" data-text="cancel"></button>
-                    <button value="yes" data-text="delete"></button>
+                    <button value="yes"></button>
+                </nav>
+            </form>
+        </dialog>
+
+        <dialog id="quit">
+            <h5 data-text="quit"></h5>
+            <p data-text="quit-question"></p>
+            <form method="dialog">
+                <nav class="right-align">
+                    <button class="border" data-text="cancel"></button>
+                    <button value="yes" data-text="quit"></button>
                 </nav>
             </form>
         </dialog>

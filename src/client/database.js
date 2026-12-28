@@ -1,7 +1,7 @@
 import idb from "./libs/easy-idb/idb.min.js";
 
 const DATABASE = "post-storm";
-const TABLES = ["settings", "jobs", "recipients", "letters", "images", "attachments"];
+const TABLES = ["settings", "jobs", "recipients", "letters", "images", "attachments", "sendings", "results"];
 
 let db = null;
 let openWrites = 0;
@@ -32,4 +32,29 @@ export const write = async (names, change) => {
     } finally {
         openWrites--;
     }
+};
+
+// The last change of the user can still wait for an earlier one
+export const whenWritten = async () => {
+    while (isWriting()) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+};
+
+// The library can only count a whole table
+export const countRows = (name, range) => new Promise((resolve, reject) => {
+    const request = getTable(name).count(range);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+});
+
+// Loads one page of a table or of a part of it, its last rows are on the first page
+export const loadPage = async (name, page, pageSize, range) => {
+    const count = await countRows(name, range);
+    // The last page can disappear when its rows are deleted
+    const loadedPage = Math.max(0, Math.min(page, Math.ceil(count / pageSize) - 1));
+    const end = count - loadedPage * pageSize;
+    const start = Math.max(0, end - pageSize);
+    const values = count === 0 ? [] : await idb.RowValues(getTable(name), start, end - start, range);
+    return { "count": count, "page": loadedPage, "values": values.reverse() };
 };

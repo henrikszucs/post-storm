@@ -3,7 +3,7 @@ require("fake-indexeddb/auto");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
-const CONNECTION = { "host": "smtp.example.com", "port": 465, "user": "user", "password": "encrypted", "from": "", "speed": 300 };
+const CONNECTION = { "host": "smtp.example.com", "port": 465, "user": "user", "password": "encrypted", "from": "", "speed": 300, "batch": 20 };
 
 test.before(async () => {
     const { openDatabase } = await import("../src/client/database.js");
@@ -36,13 +36,13 @@ test("the only connection of the first versions becomes the first one in the lis
     assert.deepEqual((await loadSettings())["connections"], connections);
 });
 
-test("a connection without a speed gets the default one", async () => {
-    const { DEFAULT_SPEED, loadSettings, saveSetting } = await import("../src/client/settings.js");
-    const { speed, ...earlier } = CONNECTION;
+test("a connection of an earlier version gets the default speed and batch", async () => {
+    const { DEFAULT_BATCH, DEFAULT_SPEED, loadSettings, saveSetting } = await import("../src/client/settings.js");
+    const { speed, batch, ...earlier } = CONNECTION;
     await saveSetting("connections", [{ "id": "1", ...earlier }, { "id": "2", ...CONNECTION }]);
 
     const { connections } = await loadSettings();
-    assert.deepEqual(connections.map((connection) => connection["speed"]), [DEFAULT_SPEED, speed]);
+    assert.deepEqual(connections.map((connection) => [connection["speed"], connection["batch"]]), [[DEFAULT_SPEED, DEFAULT_BATCH], [speed, batch]]);
 });
 
 test("a failed write is reported", async (t) => {

@@ -1,10 +1,10 @@
 import { PAGE_SIZE, createJob, deleteJobs, loadJobs } from "./jobs.js";
 import { formatDate, text, translate } from "./language.js";
-import { confirmDelete, showError } from "./messages.js";
+import { confirmDelete, showError, showMessage } from "./messages.js";
 import { setupPager } from "./pager.js";
 
 // The list of the jobs, returns the function that shows it
-export const setupJobList = (openJob) => {
+export const setupJobList = (sending, openJob) => {
     const list = document.getElementById("jobs");
     const template = document.getElementById("job-row");
     const selectPage = document.getElementById("jobs-select");
@@ -23,8 +23,19 @@ export const setupJobList = (openJob) => {
         deleteButton.querySelector(".count").textContent = selected.size === 0 ? "" : `(${selected.size})`;
     };
 
+    const showState = (row, id) => {
+        const state = sending["getState"](id);
+        const element = row.querySelector(".sending");
+        element.hidden = state === null;
+        if (state !== null) {
+            const { waiting, isStopping } = state;
+            element.textContent = `${text(isStopping ? "sending-stopping" : "sending-running")} ${text("sending-waiting")} ${waiting}`;
+        }
+    };
+
     const createRow = (job) => {
         const row = template.content.firstElementChild.cloneNode(true);
+        row.dataset["id"] = job["id"];
         const checkbox = row.querySelector("input");
         checkbox.checked = selected.has(job["id"]);
         if (checkbox.checked) {
@@ -42,6 +53,7 @@ export const setupJobList = (openJob) => {
         });
         row.querySelector(".name").textContent = job["name"];
         row.querySelector(".created").textContent = formatDate(job["id"]);
+        showState(row, job["id"]);
         row.querySelector("[name=edit]").addEventListener("click", () => openJob(job));
         translate(row);
         return row;
@@ -78,8 +90,13 @@ export const setupJobList = (openJob) => {
         if (!await confirmDelete("jobs-delete", "jobs-delete-question", names)) {
             return;
         }
+        const ids = Array.from(selected.keys());
+        if (ids.some((id) => sending["getState"](id) !== null)) {
+            showMessage(text("sending-stopping"));
+        }
         try {
-            await deleteJobs(Array.from(selected.keys()));
+            await Promise.all(ids.map(sending["pause"]));
+            await deleteJobs(ids);
             selected.clear();
         } catch (error) {
             showError(text("error-delete-jobs"), error);
@@ -95,6 +112,12 @@ export const setupJobList = (openJob) => {
         } catch (error) {
             showError(text("error-save-job"), error);
             addButton.disabled = false;
+        }
+    });
+    sending["listen"]((id) => {
+        const row = list.querySelector(`[data-id="${id}"]`);
+        if (row !== null) {
+            showState(row, id);
         }
     });
     // The dates are in the language that can be changed there

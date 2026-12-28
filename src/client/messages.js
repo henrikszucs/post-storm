@@ -25,11 +25,14 @@ export const openDialog = async (dialog) => {
     return dialog.returnValue;
 };
 
-// Asks the user before something is deleted, the name tells what it is
-export const confirmDelete = async (title, question, name) => {
+// Asks the user before something is done, the name tells what it is done with
+export const confirmAction = async (title, question, name, action) => {
     const dialog = document.getElementById("confirm");
     setText(dialog.querySelector("h5"), title);
     setText(dialog.querySelector("p"), question);
     dialog.querySelector(".name").textContent = name;
+    setText(dialog.querySelector("[value=yes]"), action);
     return await openDialog(dialog) === "yes";
 };
+
+export const confirmDelete = (title, question, name) => confirmAction(title, question, name, "delete");

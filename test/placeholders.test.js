@@ -49,3 +49,43 @@ test("typed addresses become links", async () => {
         assert.equal(readLink(typed), null, typed);
     }
 });
+
+test("the placeholders of a text get the values of a recipient", async () => {
+    const { fillText } = await import("../src/client/placeholders.js");
+    const names = ["Name", "City"];
+
+    assert.equal(fillText("Dear {name}, {City} {Wrong}!", names, [" Anna ", "Pécs"]), "Dear Anna, Pécs {Wrong}!");
+    // A subject has only one line, and a value is not read again
+    assert.equal(fillText("{Name}: {City}", names, ["{City}", "$&\r\nPécs"]), "{City}: $& Pécs");
+});
+
+test("the placeholders of a link are encoded for their place", async () => {
+    const { fillLink } = await import("../src/client/placeholders.js");
+    const names = ["Name", "Link", "Név"];
+    const fill = (address, value) => fillLink(address, names, [value, value, value]);
+
+    assert.equal(fill("https://example.com/%7Bx%7D?a=b", "x"), "https://example.com/%7Bx%7D?a=b");
+    assert.equal(fill("https://example.com/{Name}/?q={Name}", "a b/ő&c"), "https://example.com/a%20b/%C5%91&c/?q=a%20b%2F%C5%91%26c");
+    assert.equal(fill("mailto:info@example.com?subject={Name}", "a?b"), "mailto:info@example.com?subject=a%3Fb");
+    assert.equal(fill("https://{Name}/a", "shop.example.com"), "https://shop.example.com/a");
+    // The whole address can come from a column, but it has to be an address
+    assert.equal(fill("{Link}", "example.com/a?b=c"), "https://example.com/a?b=c");
+    assert.equal(fill("{Link}", "anna@example.com"), "mailto:anna@example.com");
+    assert.equal(fill("{Link}", "javascript:alert(1)"), null);
+    assert.equal(fill("{Link}", ""), null);
+});
+
+test("the placeholders of a pasted link are found although the browser encoded them", async () => {
+    const { fillLink, findInLinks } = await import("../src/client/placeholders.js");
+    const names = ["Név", "Full name"];
+    const find = (address) => findInLinks({ "querySelectorAll": () => [{ "getAttribute": () => address }] }, names).map(({ text, column }) => [text, column]);
+    const pasted = "https://example.com/%7BN%C3%A9v%7D?q={full%20name}";
+
+    assert.deepEqual(find(pasted), [["{Név}", 0], ["{full name}", 1]]);
+    assert.equal(fillLink(pasted, names, ["Éva", "Kis Éva"]), "https://example.com/%C3%89va?q=Kis%20%C3%89va");
+    assert.deepEqual(find("https://example.com/?q={V%C3%A1ros}"), [["{Város}", -1]]);
+    // Other addresses also have such parts
+    const guid = "https://example.com/?doc=%7B3F2504E0-4F89-11D3-9A0C-0305E82C3301%7D&x=%7B%22a%22:1%7D&y=%7B%E9%7D";
+    assert.deepEqual(find(guid), []);
+    assert.equal(fillLink(guid, names, ["Éva", "Kis Éva"]), guid);
+});

@@ -6,6 +6,9 @@ const TABLE = "settings";
 // Messages in an hour, so one in every 5 seconds
 export const DEFAULT_SPEED = 720;
 
+// Recipients of one message in blind carbon copy, every server has to accept twice as many
+export const DEFAULT_BATCH = 50;
+
 export const DEFAULT_SETTINGS = {
     "mode": "auto",
     "color": "#4caf50",
@@ -28,7 +31,7 @@ export const loadSettings = async () => {
         ]));
     }
     const settings = { ...DEFAULT_SETTINGS, ...stored };
-    // The connections of the earlier versions had no speed
-    settings["connections"] = settings["connections"].map((item) => ({ "speed": DEFAULT_SPEED, ...item }));
+    // The connections of the earlier versions did not have these
+    settings["connections"] = settings["connections"].map((item) => ({ "speed": DEFAULT_SPEED, "batch": DEFAULT_BATCH, ...item }));
     return settings;
 };

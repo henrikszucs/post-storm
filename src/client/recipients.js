@@ -65,6 +65,9 @@ const isSameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 // Adds the recipients of another list to the end of the current one and returns them together
 export const addRecipients = (current, added) => {
+    if (current["rows"].length === 0) {
+        return added;
+    }
     const { emailColumn } = current;
     const header = getHeader(current);
     const names = getHeader(added);

@@ -32,6 +32,16 @@ export const formatSize = (bytes) => {
     return new Intl.NumberFormat(language, { "style": "unit", "unit": unit, "maximumFractionDigits": 1 }).format(size);
 };
 
+// It is only an estimate, so it is rounded up to minutes
+export const formatDuration = (minutes) => {
+    const time = Math.ceil(minutes);
+    return new Intl.DurationFormat(language, { "style": "long" }).format({
+        "days": Math.floor(time / 60 / 24),
+        "hours": Math.floor(time / 60) % 24,
+        "minutes": time % 60
+    });
+};
+
 // Changes the text of an element, which also follows the language later
 export const setText = (element, key) => {
     element.dataset["text"] = key;

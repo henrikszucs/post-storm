@@ -110,6 +110,10 @@ test("another list can be added to the current one", async () => {
     assert.deepEqual(addRecipients(named, list(null, 0, ["c@b.hu", "Cili"])), list(["Name", "Email", "City", ""], 1, [...anna, ""], ["", "c@b.hu", "", "Cili"]));
     assert.deepEqual(addRecipients(unnamed, list(["Email", "Name"], 0, ["c@b.hu", "Cili"])), list(["", "Email", "Name"], 1, ["Anna", "a@b.hu", ""], ["", "c@b.hu", "Cili"]));
 
+    // An empty list has no columns to keep, for example when everybody already got the message
+    assert.deepEqual(addRecipients(list(null, 0), named), named);
+    assert.deepEqual(addRecipients(list(["Email"], 0), unnamed), unnamed);
+
     // The lists themselves do not change
     assert.deepEqual([named["header"], named["rows"], unnamed["rows"]], [["Name", "Email", "City"], [["Anna", "a@b.hu", "Pécs"]], [["Anna", "a@b.hu"]]]);
 });
