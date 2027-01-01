@@ -8,7 +8,11 @@ export const setupAppearance = async (settings) => {
     const form = document.getElementById("settings-appearance");
     const { mode, color, language, autostart, tray } = form.elements;
 
-    const applyTray = (enabled) => electron.setTray(enabled ? { "open": text("open"), "quit": text("quit") } : null);
+    const applyTray = (enabled) => electron.setTray(enabled ? {
+        "name": text("app-name"),
+        "open": text("open"),
+        "quit": text("quit")
+    } : null);
     const apply = {
         "mode": (value) => {
             ui("mode", value);
@@ -29,7 +33,7 @@ export const setupAppearance = async (settings) => {
         },
         "language": (value) => {
             setLanguage(value);
-            // The menu in the tray also has texts
+            // The icon in the tray also has texts
             return applyTray(tray.checked);
         },
         "autostart": (value) => electron.setAutostart(value),

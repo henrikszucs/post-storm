@@ -5,6 +5,9 @@ const { pathToFileURL } = require("node:url");
 const { PROVIDER_PORTS, connect, disconnect, sendMessage, testConnection } = require("./mail.js");
 
 const CLIENT_PATH = path.join(__dirname, "..", "client");
+// The icon.svg of the client in every size that Windows needs for the window, the taskbar, the tray
+// and the built program
+const ICON_PATH = path.join(__dirname, "icon.ico");
 // The browser stores the settings under this address, so changing it would lose them
 const CLIENT_URL = "app://post-storm/";
 // Windows starts the application with this argument, see setAutostart
@@ -33,6 +36,8 @@ const createMainWindow = () => {
         "minWidth": 800,
         "minHeight": 600,
         "show": false,
+        // From source the window would have the icon of Electron
+        "icon": ICON_PATH,
         "webPreferences": {
             "preload": path.join(__dirname, "preload.js")
         }
@@ -87,7 +92,7 @@ const showWindow = (win) => {
     win.focus();
 };
 
-// Tray mode is on while there are texts for the menu of the icon
+// Tray mode is on while there are texts for the icon and its menu
 const setTray = (win, texts) => {
     if (texts === null) {
         tray?.destroy();
@@ -95,10 +100,10 @@ const setTray = (win, texts) => {
         return;
     }
     if (tray === null) {
-        tray = new Tray(path.join(__dirname, "tray.ico"));
-        tray.setToolTip(app.name);
+        tray = new Tray(ICON_PATH);
         tray.on("click", () => showWindow(win));
     }
+    tray.setToolTip(texts["name"]);
     tray.setContextMenu(Menu.buildFromTemplate([
         { "label": texts["open"], "click": () => showWindow(win) },
         { "label": texts["quit"], "click": () => app.quit() }

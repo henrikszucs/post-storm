@@ -1,4 +1,5 @@
 export default {
+    "app-name": "Post Storm",
     "description": "Newsletter sending application",
     "settings": "Settings",
     "close": "Close",

@@ -1,4 +1,5 @@
 export default {
+    "app-name": "Levél vihar",
     "description": "Hírlevélküldő alkalmazás",
     "settings": "Beállítások",
     "close": "Bezárás",

@@ -28,6 +28,8 @@ const build = async () => {
         "out": path.join(ROOT, "dist"),
         "overwrite": true,
         "asar": true,
+        // Otherwise the program would have the icon of Electron
+        "icon": path.join(ROOT, "src", "electron", "icon.ico"),
         // Ship only package.json, the app and its dependencies
         "ignore": [
             /^\/(?!(package\.json|node_modules|src)(\/|$))/,

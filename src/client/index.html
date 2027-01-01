@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://cdn.jsdelivr.net">
-        <title>Post Storm</title>
+        <title data-text="app-name">Post Storm</title>
         <link rel="stylesheet" href="libs/beercss/beer.min.css">
         <link rel="stylesheet" href="index.css">
         <script type="module" src="libs/beercss/beer.min.js"></script>
@@ -13,7 +13,7 @@
     <body>
         <header>
             <nav>
-                <h5 class="max">Post Storm</h5>
+                <h5 class="max" data-text="app-name"></h5>
                 <button class="circle transparent" commandfor="settings" command="show-modal" data-label="settings">
                     <i>settings</i>
                 </button>
@@ -462,8 +462,8 @@
                     </div>
 
                     <div class="page center-align" id="settings-about">
-                        <i class="extra">outgoing_mail</i>
-                        <h5>Post Storm</h5>
+                        <img class="extra" src="icon.svg" alt="">
+                        <h5 data-text="app-name"></h5>
                         <p data-text="description"></p>
                         <p><span data-text="version"></span>: <span id="version"></span></p>
                     </div>
