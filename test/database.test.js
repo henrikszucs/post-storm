@@ -5,7 +5,7 @@ const test = require("node:test");
 
 test("the database of an earlier version keeps its settings and gets the table of the jobs", async () => {
     const { "default": idb } = await import("../src/client/libs/easy-idb/idb.min.js");
-    const { getTable, openDatabase } = await import("../src/client/database.js");
+    const { getTable, openDatabase } = await import("../src/client/common/database.js");
     await idb.TableSet("post-storm", "settings");
     const db = await idb.DatabaseGet("post-storm");
     await idb.RowSet(idb.TableGet(db, "settings"), [["mode", "dark"]]);
@@ -19,7 +19,7 @@ test("the database of an earlier version keeps its settings and gets the table o
 
 test("a part of a table is loaded page by page, the last rows first", async () => {
     const { "default": idb } = await import("../src/client/libs/easy-idb/idb.min.js");
-    const { countRows, loadPage, openDatabase, write } = await import("../src/client/database.js");
+    const { countRows, loadPage, openDatabase, write } = await import("../src/client/common/database.js");
     await openDatabase();
     const keys = [1, 2, 3, 4, 5].flatMap((number) => [["a", number], ["b", number]]);
     await write(["results"], (table) => idb.RowSet(table, keys.map((key) => [key, key.join("")])));
@@ -34,7 +34,7 @@ test("a part of a table is loaded page by page, the last rows first", async () =
 
 test("the window can wait until everything is stored", async () => {
     const { "default": idb } = await import("../src/client/libs/easy-idb/idb.min.js");
-    const { isWriting, openDatabase, write } = await import("../src/client/database.js");
+    const { isWriting, openDatabase, write } = await import("../src/client/common/database.js");
     await openDatabase();
     assert.equal(isWriting(), false);
 

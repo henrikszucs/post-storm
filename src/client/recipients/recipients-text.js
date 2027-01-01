@@ -1,4 +1,4 @@
-import { text } from "./language.js";
+import { text } from "../common/language.js";
 import { readEmails, readRecipients, startsWithHeader } from "./recipients.js";
 
 // The window where recipients can be pasted or typed as a text, returns the function that opens it.

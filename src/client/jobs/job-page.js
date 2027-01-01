@@ -1,10 +1,10 @@
-import { setupAttachments } from "./job-attachments.js";
-import { setupLetter } from "./job-letter.js";
-import { setupRecipients } from "./job-recipients.js";
-import { setupStatus } from "./job-status.js";
+import { text, translate } from "../common/language.js";
+import { showError } from "../common/messages.js";
+import { setupAttachments } from "../letter/job-attachments.js";
+import { setupLetter } from "../letter/job-letter.js";
+import { setupRecipients } from "../recipients/job-recipients.js";
+import { setupStatus } from "../sending/job-status.js";
 import { saveJob } from "./jobs.js";
-import { text, translate } from "./language.js";
-import { showError } from "./messages.js";
 
 // The page where the user goes through the steps of a job, returns the function that opens one
 export const setupJobPage = (settings, sending, showJobs) => {

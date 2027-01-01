@@ -4,12 +4,12 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 const read = async (text, hasHeader) => {
-    const { readRecipients } = await import("../src/client/recipients.js");
+    const { readRecipients } = await import("../src/client/recipients/recipients.js");
     return readRecipients(text, hasHeader);
 };
 
 test("only real email addresses are valid", async () => {
-    const { isEmail } = await import("../src/client/recipients.js");
+    const { isEmail } = await import("../src/client/recipients/recipients.js");
 
     for (const email of ["a@b.hu", "Kiss.Anna@Example.COM", "o'neil+hirlevel_1@mail.example.co.uk", "info@kávéház.hu", "a@xn--kvhz-7qae.hu", "a@1.museum", `${"a".repeat(64)}@b.hu`]) {
         assert.equal(isEmail(email), true, email);
@@ -48,7 +48,7 @@ test("the user can tell whether a CSV has a header", async () => {
 });
 
 test("a text that starts with an email address has no header", async () => {
-    const { startsWithHeader } = await import("../src/client/recipients.js");
+    const { startsWithHeader } = await import("../src/client/recipients/recipients.js");
 
     for (const text of ["", "Name;Email\nAnna;a@b.hu", "\n\nEmail\na@b.hu", "sep=;\nName;Email", "Name\tE-mail\na\ta@b.hu", "Name;a@", "@"]) {
         assert.equal(startsWithHeader(text), true, text);
@@ -59,7 +59,7 @@ test("a text that starts with an email address has no header", async () => {
 });
 
 test("only the email addresses of a text are read when it has no header", async () => {
-    const { readEmails } = await import("../src/client/recipients.js");
+    const { readEmails } = await import("../src/client/recipients/recipients.js");
     const getEmails = (text) => {
         const { header, emailColumn, rows } = readEmails(text, "Email");
         assert.deepEqual([header, emailColumn], [["Email"], 0]);
@@ -85,7 +85,7 @@ test("a text without any email address is refused", async () => {
 });
 
 test("another list can be added to the current one", async () => {
-    const { addRecipients } = await import("../src/client/recipients.js");
+    const { addRecipients } = await import("../src/client/recipients/recipients.js");
     const list = (header, emailColumn, ...rows) => ({ "header": header, "emailColumn": emailColumn, "rows": rows });
     const named = list(["Name", "Email", "City"], 1, ["Anna", "a@b.hu", "Pécs"]);
     const unnamed = list(null, 1, ["Anna", "a@b.hu"]);
@@ -119,7 +119,7 @@ test("another list can be added to the current one", async () => {
 });
 
 test("invalid and repeated addresses are found", async () => {
-    const { findDuplicates, findInvalid } = await import("../src/client/recipients.js");
+    const { findDuplicates, findInvalid } = await import("../src/client/recipients/recipients.js");
     const rows = [["1", "a@b.hu"], ["2", "A@B.hu"], ["3", ""], ["4", "bad"], ["5", ""], ["6", "c@b.hu"], ["7", "a@b.hu"], ["8", "bad"]];
     const getIds = (found) => found.map(([id]) => id).join("");
 
@@ -129,9 +129,9 @@ test("invalid and repeated addresses are found", async () => {
 });
 
 test("recipients are stored for each job and deleted together with it", async () => {
-    const { openDatabase } = await import("../src/client/database.js");
-    const { createJob, deleteJobs, loadJobs, saveJob } = await import("../src/client/jobs.js");
-    const { EMPTY_RECIPIENTS, loadRecipients, saveRecipients } = await import("../src/client/recipients.js");
+    const { openDatabase } = await import("../src/client/common/database.js");
+    const { createJob, deleteJobs, loadJobs, saveJob } = await import("../src/client/jobs/jobs.js");
+    const { EMPTY_RECIPIENTS, loadRecipients, saveRecipients } = await import("../src/client/recipients/recipients.js");
     await openDatabase();
     const { id } = await createJob("Job");
     await saveJob({ "id": 1, "name": "Other job", "senders": [] });

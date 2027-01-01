@@ -1,4 +1,4 @@
-import { isEmail } from "./recipients.js";
+import { isEmail } from "../recipients/recipients.js";
 
 // The name of a column between braces, for example {Name}
 const PLACEHOLDER = /\{(?!\s*\})([^{}\n]+)\}/g;

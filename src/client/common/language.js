@@ -1,5 +1,5 @@
-import en from "./languages/en.js";
-import hu from "./languages/hu.js";
+import en from "../languages/en.js";
+import hu from "../languages/hu.js";
 
 const LANGUAGES = {
     "en": en,

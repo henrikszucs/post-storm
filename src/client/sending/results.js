@@ -1,6 +1,6 @@
-import { getTable, loadPage, write } from "./database.js";
-import idb from "./libs/easy-idb/idb.min.js";
-import { addRecipients, loadRecipients } from "./recipients.js";
+import { getTable, loadPage, write } from "../common/database.js";
+import idb from "../libs/easy-idb/idb.min.js";
+import { addRecipients, loadRecipients } from "../recipients/recipients.js";
 
 const TABLE = "results";
 

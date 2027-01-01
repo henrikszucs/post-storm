@@ -1,12 +1,11 @@
+import { setText, text } from "../common/language.js";
+import { confirmDelete, openDialog, showError, showMessage } from "../common/messages.js";
 import { decode } from "./csv.js";
-import { setText, text, translate } from "./language.js";
-import { confirmDelete, openDialog, showError, showMessage } from "./messages.js";
-import { setupPager } from "./pager.js";
 import { editRecipient } from "./recipient-form.js";
+import { setupTable } from "./recipients-table.js";
 import { setupRecipientsText } from "./recipients-text.js";
-import { EMPTY_RECIPIENTS, addRecipients, findDuplicates, findInvalid, isEmail, loadRecipients, readRecipients, saveRecipients } from "./recipients.js";
+import { EMPTY_RECIPIENTS, addRecipients, findDuplicates, findInvalid, loadRecipients, readRecipients, saveRecipients } from "./recipients.js";
 
-const PAGE_SIZE = 10;
 // So many addresses are listed before they are deleted
 const MAX_LISTED = 10;
 
@@ -18,8 +17,6 @@ export const setupRecipients = (onChange) => {
     const file = document.getElementById("recipients-file");
     const emailColumn = document.getElementById("recipients-email");
     const hasHeader = document.getElementById("recipients-header");
-    const table = document.getElementById("recipients");
-    const template = document.getElementById("recipient-tools");
     const dialog = document.getElementById("recipients-load");
     const filters = [{
         "button": document.getElementById("recipients-clean"),
@@ -34,40 +31,10 @@ export const setupRecipients = (onChange) => {
     }];
     let jobId = null;
     let recipients = EMPTY_RECIPIENTS;
-    let page = 0;
 
     const getColumnNames = ({ header, rows }) => (header ?? rows[0] ?? []).map((cell, column) => (
         header !== null && cell !== "" ? cell : text("recipients-column").replace("%", column + 1)
     ));
-
-    const createRow = (tag, cells) => {
-        const row = document.createElement("tr");
-        row.append(...cells.map((cell) => {
-            const element = document.createElement(tag);
-            element.textContent = cell;
-            return element;
-        }));
-        return row;
-    };
-
-    const showPage = (wantedPage) => {
-        const { rows } = recipients;
-        // The last page can disappear when its rows are deleted
-        page = Math.max(0, Math.min(wantedPage, Math.ceil(rows.length / PAGE_SIZE) - 1));
-        const shown = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-        table.tBodies[0].replaceChildren(...shown.map((cells) => {
-            const row = createRow("td", cells);
-            row.classList.toggle("error-text", !isEmail(cells[recipients["emailColumn"]]));
-            const tools = template.content.cloneNode(true);
-            tools.querySelector("[name=edit]").addEventListener("click", () => edit(cells));
-            tools.querySelector("[name=delete]").addEventListener("click", () => remove(cells));
-            translate(tools);
-            row.append(tools);
-            return row;
-        }));
-        showPager(page, PAGE_SIZE, rows.length);
-    };
-    const showPager = setupPager(document.getElementById("recipients-pages"), showPage);
 
     const show = () => {
         const names = getColumnNames(recipients);
@@ -75,14 +42,12 @@ export const setupRecipients = (onChange) => {
         emailColumn.replaceChildren(...names.map((name, column) => new Option(name, column)));
         emailColumn.value = recipients["emailColumn"];
         hasHeader.checked = recipients["header"] !== null;
-        // The last column has the buttons of the rows
-        table.tHead.replaceChildren(createRow("th", [...names, ""]));
         for (const { button, find } of filters) {
             const { length } = find(recipients);
             button.disabled = length === 0;
             button.querySelector(".count").textContent = length === 0 ? "" : `(${length})`;
         }
-        showPage(page);
+        showTable(recipients, names);
         onChange(recipients);
     };
 
@@ -109,9 +74,7 @@ export const setupRecipients = (onChange) => {
             change({ "rows": recipients["rows"].filter((row) => row !== cells) });
         }
     };
-
-    // New recipients are at the end of the shown page
-    const showEnd = () => table.tBodies[0].lastElementChild.scrollIntoView({ "block": "nearest" });
+    const { showTable, turnTo, showEnd } = setupTable(edit, remove);
 
     const formatCount = ({ length }) => `${length} ${text("recipients-count")}`;
 
@@ -125,12 +88,12 @@ export const setupRecipients = (onChange) => {
             action = await openDialog(dialog);
         }
         if (action === "add") {
-            // The first new recipient is on this page
-            page = Math.floor(length / PAGE_SIZE);
+            // This is the first new recipient
+            turnTo(length);
             change(addRecipients(recipients, loaded));
             showEnd();
         } else if (action === "replace") {
-            page = 0;
+            turnTo(0);
             change(loaded);
         }
         return action !== "";
@@ -147,8 +110,7 @@ export const setupRecipients = (onChange) => {
         const names = getColumnNames({ "header": header, "rows": rows });
         const added = await editRecipient("recipient-new", names, emailColumn, names.map(() => ""));
         if (added !== null) {
-            // It is at the end of the last page
-            page = Infinity;
+            turnTo(rows.length);
             change({ "header": header, "emailColumn": emailColumn, "rows": [...rows, added] });
             showEnd();
         }
@@ -193,7 +155,7 @@ export const setupRecipients = (onChange) => {
     return async (job) => {
         jobId = job["id"];
         recipients = EMPTY_RECIPIENTS;
-        page = 0;
+        turnTo(0);
         // A new recipient would replace the list that is not loaded yet
         step.inert = true;
         show();

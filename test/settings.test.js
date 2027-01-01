@@ -6,12 +6,12 @@ const test = require("node:test");
 const CONNECTION = { "host": "smtp.example.com", "port": 465, "user": "user", "password": "encrypted", "from": "", "speed": 300, "batch": 20 };
 
 test.before(async () => {
-    const { openDatabase } = await import("../src/client/database.js");
+    const { openDatabase } = await import("../src/client/common/database.js");
     await openDatabase();
 });
 
 test("settings have defaults until they are saved, then keep their values", async () => {
-    const { DEFAULT_SETTINGS, loadSettings, saveSetting } = await import("../src/client/settings.js");
+    const { DEFAULT_SETTINGS, loadSettings, saveSetting } = await import("../src/client/settings/settings.js");
     assert.deepEqual(await loadSettings(), DEFAULT_SETTINGS);
 
     const connections = [{ "id": "1", ...CONNECTION }, { "id": "2", ...CONNECTION }];
@@ -22,7 +22,7 @@ test("settings have defaults until they are saved, then keep their values", asyn
 });
 
 test("the only connection of the first versions becomes the first one in the list", async () => {
-    const { loadSettings, saveSetting } = await import("../src/client/settings.js");
+    const { loadSettings, saveSetting } = await import("../src/client/settings/settings.js");
     await loadSettings();
     await saveSetting("connection", CONNECTION);
 
@@ -37,7 +37,7 @@ test("the only connection of the first versions becomes the first one in the lis
 });
 
 test("a connection of an earlier version gets the default speed and batch", async () => {
-    const { DEFAULT_BATCH, DEFAULT_SPEED, loadSettings, saveSetting } = await import("../src/client/settings.js");
+    const { DEFAULT_BATCH, DEFAULT_SPEED, loadSettings, saveSetting } = await import("../src/client/settings/settings.js");
     const { speed, batch, ...earlier } = CONNECTION;
     await saveSetting("connections", [{ "id": "1", ...earlier }, { "id": "2", ...CONNECTION }]);
 
@@ -46,7 +46,7 @@ test("a connection of an earlier version gets the default speed and batch", asyn
 });
 
 test("a failed write is reported", async (t) => {
-    const { loadSettings, saveSetting } = await import("../src/client/settings.js");
+    const { loadSettings, saveSetting } = await import("../src/client/settings/settings.js");
     await loadSettings();
     const put = IDBObjectStore.prototype.put;
     t.mock.method(IDBObjectStore.prototype, "put", function(...args) {

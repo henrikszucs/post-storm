@@ -1,87 +1,11 @@
-import { createImage, findRtfImages, parseText, readImage, registerImage } from "./images.js";
+import { createImage, parseText } from "../letter/images.js";
+import { createFormats, getColor } from "./pasted-formats.js";
 
 // These have no text for a message, and some of them would load something
-const SANITIZER = { "removeElements": ["audio", "button", "input", "math", "picture", "select", "svg", "textarea", "video"] };
-
-// An image that is in the text itself, or a file of Word
-const TAKEN_IMAGE = /<img\b[^>]*\ssrc="?(?:data|file):/i;
-
-// The sizes of the toolbar, everything between small and large is a normal text
-const getSize = (pixels) => {
-    if (pixels <= 12) {
-        return "12px";
-    }
-    if (pixels < 18) {
-        return null;
-    }
-    return pixels < 24 ? "20px" : "28px";
-};
-
-const canvas = new OffscreenCanvas(1, 1).getContext("2d", { "willReadFrequently": true });
-
-// Black, white and grey belong to the page where the text comes from, so only the real colors are kept
-const getColor = (color) => {
-    for (const layer of ["#fff", color]) {
-        canvas.fillStyle = layer;
-        canvas.fillRect(0, 0, 1, 1);
-    }
-    const [red, green, blue] = canvas.getImageData(0, 0, 1, 1).data;
-    const isGrey = Math.max(red, green, blue) - Math.min(red, green, blue) < 24;
-    return isGrey ? null : `rgb(${red}, ${green}, ${blue})`;
-};
+export const SANITIZER = { "removeElements": ["audio", "button", "input", "math", "picture", "select", "svg", "textarea", "video"] };
 
 // Windows puts what was copied into a whole page, but the spaces around it are not a part of the text
-const trimPage = (html) => html.replace(/^.*?<!--StartFragment-->|<!--EndFragment-->.*$/gis, (part) => part.replace(/>\s+/g, ">"));
-
-export const hasTakenImages = (html) => TAKEN_IMAGE.test(html);
-
-const readDataUrl = (url) => {
-    const [, type, bytes] = /^data:([^;,]+)[^,]*;base64,(.*)$/s.exec(url);
-    return new Blob([Uint8Array.fromBase64(decodeURIComponent(bytes))], { "type": type });
-};
-
-// Takes over the images that a copied text has with itself, returns the text with their new addresses.
-// The others are only addresses in it, those are left out later.
-export const takeImages = async (html, rtf) => {
-    const page = Document.parseHTML(trimPage(html), { "sanitizer": SANITIZER });
-    // Word only writes the places of its files into this format, but the same images are in the other one
-    const places = Array.from(page.images).filter(({ src }) => src.startsWith("file:"));
-    const rtfImages = findRtfImages(rtf);
-    const getFile = (element) => {
-        if (element.src.startsWith("data:")) {
-            return readDataUrl(element.src);
-        }
-        const rtfImage = rtfImages[places.indexOf(element)];
-        return rtfImage === undefined || places.length !== rtfImages.length
-            ? null
-            : new Blob([Uint8Array.fromHex(rtfImage["bytes"])], { "type": rtfImage["type"] });
-    };
-
-    await Promise.all(Array.from(page.images, async (element) => {
-        try {
-            const file = getFile(element);
-            const image = file && await readImage(file);
-            // A web page can have an empty point until the real image is loaded
-            if (image?.["width"] > 1) {
-                element.src = registerImage(image);
-                if (!element.hasAttribute("width")) {
-                    element.width = image["width"];
-                }
-            }
-        } catch (error) {
-            // The user is told that it is left out when the text gets into the message
-            console.error(error);
-        }
-    }));
-    return page.documentElement.innerHTML;
-};
-
-const createSpan = (name, style) => {
-    const span = document.createElement("span");
-    span.className = name;
-    span.style.cssText = style;
-    return span;
-};
+export const trimPage = (html) => html.replace(/^.*?<!--StartFragment-->|<!--EndFragment-->.*$/gis, (part) => part.replace(/>\s+/g, ">"));
 
 // Rebuilds a pasted text from the formats of the toolbar, so everything in a message can be changed
 // and has none of the things that a mail program would show in another way
@@ -134,22 +58,9 @@ export const readPasted = (html) => {
     };
 
     const addText = (data, style, context) => {
-        const { list, link, highlight, underline, strikethrough, script } = context;
-        const color = link === null ? getColor(style.color) : null;
-        const size = getSize(parseFloat(style.fontSize));
-        const formats = [
-            link !== null && Object.assign(document.createElement("a"), { "href": link }),
-            highlight !== null && createSpan("highlight", `background-color: ${highlight}`),
-            color !== null && createSpan("color", `color: ${color}`),
-            size !== null && createSpan("size", `font-size: ${size}`),
-            Number(style.fontWeight) >= 600 && document.createElement("b"),
-            style.fontStyle !== "normal" && document.createElement("i"),
-            underline && link === null && document.createElement("u"),
-            strikethrough && document.createElement("s"),
-            script !== null && document.createElement(script)
-        ].filter(Boolean);
+        const formats = createFormats(style, context);
         const key = formats.map((format) => format.outerHTML).join("");
-        const target = getLine(list, style);
+        const target = getLine(context["list"], style);
         isAfterImage = false;
         // A text with the same formats continues the last one
         if (last?.["key"] === key) {

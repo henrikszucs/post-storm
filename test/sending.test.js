@@ -9,7 +9,7 @@ const CONNECTION = { "host": "smtp.example.com", "port": 465, "user": "user", "p
 let lastJob = 0;
 
 test.before(async () => {
-    const { openDatabase } = await import("../src/client/database.js");
+    const { openDatabase } = await import("../src/client/common/database.js");
     await openDatabase();
 });
 
@@ -43,14 +43,14 @@ const createLetter = (isPersonal) => async () => ({
 });
 
 const setup = async ({ connections = [{ "id": "1", ...CONNECTION }], isPersonal = false } = {}) => {
-    const { setupSending } = await import("../src/client/sending.js");
+    const { setupSending } = await import("../src/client/sending/sending.js");
     const settings = { "connections": connections };
     return { "settings": settings, "sending": setupSending(settings, createLetter(isPersonal)) };
 };
 
 const createJob = async (emails, senders = ["1"]) => {
-    const { saveJob } = await import("../src/client/jobs.js");
-    const { saveRecipients } = await import("../src/client/recipients.js");
+    const { saveJob } = await import("../src/client/jobs/jobs.js");
+    const { saveRecipients } = await import("../src/client/recipients/recipients.js");
     lastJob++;
     const job = { "id": lastJob, "name": "Job", "senders": senders };
     await saveJob(job);
@@ -68,10 +68,10 @@ const untilEnd = (sending, { id }) => until(() => sending["getState"](id) === nu
 
 // Where the recipients of a job are now, in the order of their times
 const load = async ({ id }) => {
-    const { getTable } = await import("../src/client/database.js");
+    const { getTable } = await import("../src/client/common/database.js");
     const { "default": idb } = await import("../src/client/libs/easy-idb/idb.min.js");
-    const { loadRecipients } = await import("../src/client/recipients.js");
-    const { getRange } = await import("../src/client/results.js");
+    const { loadRecipients } = await import("../src/client/recipients/recipients.js");
+    const { getRange } = await import("../src/client/sending/results.js");
     const [sent, failed] = await Promise.all(["sent", "failed"].map((status) => idb.RowValues(getTable("results"), 0, Infinity, getRange(id, status))));
     return {
         "waiting": (await loadRecipients(id))["rows"].map(([email]) => email),
@@ -161,8 +161,8 @@ test("a paused job finishes its last message and continues later with the others
 });
 
 test("nothing is left of a job that is deleted while its last message is being sent", async () => {
-    const { getTable } = await import("../src/client/database.js");
-    const { deleteJobs } = await import("../src/client/jobs.js");
+    const { getTable } = await import("../src/client/common/database.js");
+    const { deleteJobs } = await import("../src/client/jobs/jobs.js");
     const server = createServer();
     const answer = Promise.withResolvers();
     server["answer"] = () => answer.promise;

@@ -4,14 +4,14 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 test.before(async () => {
-    const { openDatabase } = await import("../src/client/database.js");
+    const { openDatabase } = await import("../src/client/common/database.js");
     await openDatabase();
 });
 
 const getIds = ({ jobs }) => jobs.map(({ id }) => id);
 
 test("jobs are loaded page by page, the newest ones first", async () => {
-    const { PAGE_SIZE, deleteJobs, loadJobs, saveJob } = await import("../src/client/jobs.js");
+    const { PAGE_SIZE, deleteJobs, loadJobs, saveJob } = await import("../src/client/jobs/jobs.js");
     assert.deepEqual(await loadJobs(0), { "count": 0, "page": 0, "jobs": [] });
 
     const count = 2 * PAGE_SIZE + 3;
@@ -33,7 +33,7 @@ test("jobs are loaded page by page, the newest ones first", async () => {
 });
 
 test("a new job is the first one and keeps its changes", async () => {
-    const { createJob, loadJobs, saveJob } = await import("../src/client/jobs.js");
+    const { createJob, loadJobs, saveJob } = await import("../src/client/jobs/jobs.js");
     const { "count": before } = await loadJobs(0);
 
     const job = await createJob("New job");

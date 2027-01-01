@@ -4,9 +4,9 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 test("the message is stored for each job and deleted together with it", async () => {
-    const { openDatabase } = await import("../src/client/database.js");
-    const { createJob, deleteJobs } = await import("../src/client/jobs.js");
-    const { EMPTY_LETTER, loadLetter, saveLetter } = await import("../src/client/letters.js");
+    const { openDatabase } = await import("../src/client/common/database.js");
+    const { createJob, deleteJobs } = await import("../src/client/jobs/jobs.js");
+    const { EMPTY_LETTER, loadLetter, saveLetter } = await import("../src/client/letter/letters.js");
     await openDatabase();
     const { id } = await createJob("Job");
     assert.deepEqual(await loadLetter(id), EMPTY_LETTER);
@@ -27,10 +27,10 @@ test("the message is stored for each job and deleted together with it", async ()
 
 test("the images of a message are stored and deleted together with it", async () => {
     const { "default": idb } = await import("../src/client/libs/easy-idb/idb.min.js");
-    const { getTable, openDatabase } = await import("../src/client/database.js");
-    const { registerImage } = await import("../src/client/images.js");
-    const { createJob, deleteJobs } = await import("../src/client/jobs.js");
-    const { EMPTY_LETTER, loadLetter, saveLetter } = await import("../src/client/letters.js");
+    const { getTable, openDatabase } = await import("../src/client/common/database.js");
+    const { registerImage } = await import("../src/client/letter/images.js");
+    const { createJob, deleteJobs } = await import("../src/client/jobs/jobs.js");
+    const { EMPTY_LETTER, loadLetter, saveLetter } = await import("../src/client/letter/letters.js");
     await openDatabase();
     const { id } = await createJob("Job");
     const loadStored = async (table) => (await idb.RowGet(getTable(table), [id]))[0];

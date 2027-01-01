@@ -6,7 +6,7 @@ const test = require("node:test");
 const create = (name, content = name) => ({ "name": name, "data": new Blob([content]) });
 
 test("an attachment replaces the one with the same name", async () => {
-    const { getSize, mergeAttachments } = await import("../src/client/attachments.js");
+    const { getSize, mergeAttachments } = await import("../src/client/letter/attachments.js");
     const attachments = [create("a.pdf"), create("Prices.PDF", "old"), create("b.pdf")];
     const added = [create("prices.pdf", "newer"), create("c.pdf")];
 
@@ -18,7 +18,7 @@ test("an attachment replaces the one with the same name", async () => {
 });
 
 test("the extension is cut from the name of a file", async () => {
-    const { splitName } = await import("../src/client/attachments.js");
+    const { splitName } = await import("../src/client/letter/attachments.js");
 
     assert.deepEqual(splitName("Prices 2026.12.pdf"), ["Prices 2026.12", ".pdf"]);
     assert.deepEqual(splitName("archive.tar.gz"), ["archive.tar", ".gz"]);
@@ -27,7 +27,7 @@ test("the extension is cut from the name of a file", async () => {
 });
 
 test("a name that Windows does not allow is refused", async () => {
-    const { isFileName } = await import("../src/client/attachments.js");
+    const { isFileName } = await import("../src/client/letter/attachments.js");
 
     for (const name of ["Árlista (új) – 2026.pdf", "a&b #1 {Name}.txt"]) {
         assert.equal(isFileName(name), true, name);
@@ -38,9 +38,9 @@ test("a name that Windows does not allow is refused", async () => {
 });
 
 test("attachments are stored for each job and deleted together with it", async () => {
-    const { loadAttachments, saveAttachments } = await import("../src/client/attachments.js");
-    const { openDatabase } = await import("../src/client/database.js");
-    const { createJob, deleteJobs } = await import("../src/client/jobs.js");
+    const { loadAttachments, saveAttachments } = await import("../src/client/letter/attachments.js");
+    const { openDatabase } = await import("../src/client/common/database.js");
+    const { createJob, deleteJobs } = await import("../src/client/jobs/jobs.js");
     await openDatabase();
     const { id } = await createJob("Job");
     assert.deepEqual(await loadAttachments(id), []);

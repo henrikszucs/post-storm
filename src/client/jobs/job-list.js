@@ -1,7 +1,7 @@
+import { formatDate, text, translate } from "../common/language.js";
+import { confirmDelete, showError, showMessage } from "../common/messages.js";
+import { setupPager } from "../common/pager.js";
 import { PAGE_SIZE, createJob, deleteJobs, loadJobs } from "./jobs.js";
-import { formatDate, text, translate } from "./language.js";
-import { confirmDelete, showError, showMessage } from "./messages.js";
-import { setupPager } from "./pager.js";
 
 // The list of the jobs, returns the function that shows it
 export const setupJobList = (sending, openJob) => {

@@ -5,7 +5,7 @@ const test = require("node:test");
 const create = (id) => ({ "id": id, "data": new Blob([id], { "type": "image/png" }), "width": 100 });
 
 test("the images of a text are replaced by their names and back", async () => {
-    const { isImage, packImages, registerImage, unpackImages } = await import("../src/client/images.js");
+    const { isImage, packImages, registerImage, unpackImages } = await import("../src/client/letter/images.js");
     const [logo, photo] = [create("logo"), create("photo")];
     const [logoUrl, photoUrl] = [registerImage(logo), registerImage(photo)];
     assert.equal(registerImage(create("logo")), logoUrl);
@@ -21,7 +21,7 @@ test("the images of a text are replaced by their names and back", async () => {
 });
 
 test("a text only gets the images that are known", async () => {
-    const { packImages, registerImage, unpackImages } = await import("../src/client/images.js");
+    const { packImages, registerImage, unpackImages } = await import("../src/client/letter/images.js");
     const logo = create("known");
     const others = `<img src="blob:app://post-storm/1"><img src="https://example.com/2.png"> "cid:3"`;
 
@@ -30,7 +30,7 @@ test("a text only gets the images that are known", async () => {
 });
 
 test("the images of Word are found in the RTF format of a copied text", async () => {
-    const { findRtfImages } = await import("../src/client/images.js");
+    const { findRtfImages } = await import("../src/client/letter/images.js");
     const id = "{\\*\\blipuid aa6340ef0be5a1dc7b2cf2e7ba1ad1f4}";
     const png = `{\\*\\shppict{\\pict{\\*\\picprop\\shplid1025{\\sp{\\sn shapeType}{\\sv 75}}}\\picscalex42\\picw8467\\pngblip\\bliptag-1436327953${id}89504e47\r\n0D0A1A0A\r\n}}`;
     // The same image for old programs

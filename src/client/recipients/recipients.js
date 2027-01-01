@@ -1,6 +1,6 @@
+import { getTable, write } from "../common/database.js";
+import idb from "../libs/easy-idb/idb.min.js";
 import { parse } from "./csv.js";
-import { getTable, write } from "./database.js";
-import idb from "./libs/easy-idb/idb.min.js";
 
 const TABLE = "recipients";
 const SEPARATORS = [";", ",", "\t", "|"];

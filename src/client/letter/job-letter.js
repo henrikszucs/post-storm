@@ -1,8 +1,8 @@
+import { text } from "../common/language.js";
+import { showError } from "../common/messages.js";
+import { setupEditor } from "../editor/letter-editor.js";
 import { packImages } from "./images.js";
-import { text } from "./language.js";
-import { setupEditor } from "./letter-editor.js";
 import { EMPTY_LETTER, loadLetter, saveLetter } from "./letters.js";
-import { showError } from "./messages.js";
 import { findInElement, findInLinks, findPlaceholders, getNames } from "./placeholders.js";
 
 // The step of a job where its message is written, returns the functions that show the message and the placeholders.

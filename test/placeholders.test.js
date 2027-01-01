@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 test("a column has its name or its number as a placeholder", async () => {
-    const { getNames } = await import("../src/client/placeholders.js");
+    const { getNames } = await import("../src/client/letter/placeholders.js");
     const rows = [["Anna", "anna@b.hu", "Pécs"]];
 
     assert.deepEqual(getNames({ "header": ["Name", "Email", "City"], "rows": rows }), ["Name", "Email", "City"]);
@@ -14,7 +14,7 @@ test("a column has its name or its number as a placeholder", async () => {
 });
 
 test("placeholders are found in a text, also when they are wrong", async () => {
-    const { findPlaceholders } = await import("../src/client/placeholders.js");
+    const { findPlaceholders } = await import("../src/client/letter/placeholders.js");
     const names = ["Name", "Full name", "3"];
 
     assert.deepEqual(findPlaceholders("Dear {Name}, {3} {Nme}!", names), [
@@ -28,7 +28,7 @@ test("placeholders are found in a text, also when they are wrong", async () => {
 });
 
 test("typed addresses become links", async () => {
-    const { readLink } = await import("../src/client/placeholders.js");
+    const { readLink } = await import("../src/client/letter/placeholders.js");
     const links = {
         "example.com": "https://example.com",
         "www.example.com/a?b=c#d": "https://www.example.com/a?b=c#d",
@@ -51,7 +51,7 @@ test("typed addresses become links", async () => {
 });
 
 test("the placeholders of a text get the values of a recipient", async () => {
-    const { fillText } = await import("../src/client/placeholders.js");
+    const { fillText } = await import("../src/client/letter/placeholders.js");
     const names = ["Name", "City"];
 
     assert.equal(fillText("Dear {name}, {City} {Wrong}!", names, [" Anna ", "Pécs"]), "Dear Anna, Pécs {Wrong}!");
@@ -60,7 +60,7 @@ test("the placeholders of a text get the values of a recipient", async () => {
 });
 
 test("the placeholders of a link are encoded for their place", async () => {
-    const { fillLink } = await import("../src/client/placeholders.js");
+    const { fillLink } = await import("../src/client/letter/placeholders.js");
     const names = ["Name", "Link", "Név"];
     const fill = (address, value) => fillLink(address, names, [value, value, value]);
 
@@ -76,7 +76,7 @@ test("the placeholders of a link are encoded for their place", async () => {
 });
 
 test("the placeholders of a pasted link are found although the browser encoded them", async () => {
-    const { fillLink, findInLinks } = await import("../src/client/placeholders.js");
+    const { fillLink, findInLinks } = await import("../src/client/letter/placeholders.js");
     const names = ["Név", "Full name"];
     const find = (address) => findInLinks({ "querySelectorAll": () => [{ "getAttribute": () => address }] }, names).map(({ text, column }) => [text, column]);
     const pasted = "https://example.com/%7BN%C3%A9v%7D?q={full%20name}";

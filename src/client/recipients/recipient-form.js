@@ -1,5 +1,5 @@
-import { setText, text } from "./language.js";
-import { openDialog } from "./messages.js";
+import { setText, text } from "../common/language.js";
+import { openDialog } from "../common/messages.js";
 import { isEmail } from "./recipients.js";
 
 // Opens a window with a field for each cell of a recipient, returns the new cells or null when it is not saved

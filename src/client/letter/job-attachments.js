@@ -1,6 +1,6 @@
+import { formatSize, text, translate } from "../common/language.js";
+import { confirmDelete, openDialog, showError, showMessage } from "../common/messages.js";
 import { MAX_SIZE, getSize, hasSameName, isFileName, loadAttachments, mergeAttachments, saveAttachments, splitName } from "./attachments.js";
-import { formatSize, text, translate } from "./language.js";
-import { confirmDelete, openDialog, showError, showMessage } from "./messages.js";
 
 // The files that are sent with the message of a job, returns the function that shows them,
 // and two others because the images in the text of the message share the limit with them

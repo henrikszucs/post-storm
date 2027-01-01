@@ -1,5 +1,5 @@
-import idb from "./libs/easy-idb/idb.min.js";
-import { getTable, write } from "./database.js";
+import { getTable, write } from "../common/database.js";
+import idb from "../libs/easy-idb/idb.min.js";
 
 const TABLE = "settings";
 

@@ -6,21 +6,21 @@ const test = require("node:test");
 const RECIPIENTS = { "header": ["Name", "Email"], "emailColumn": 1, "rows": [] };
 
 test.before(async () => {
-    const { openDatabase } = await import("../src/client/database.js");
+    const { openDatabase } = await import("../src/client/common/database.js");
     await openDatabase();
 });
 
 const save = async (jobId, recipients, rows, reasons) => {
     const { "default": idb } = await import("../src/client/libs/easy-idb/idb.min.js");
-    const { write } = await import("../src/client/database.js");
-    const { createResults } = await import("../src/client/results.js");
+    const { write } = await import("../src/client/common/database.js");
+    const { createResults } = await import("../src/client/sending/results.js");
     await write(["results"], (table) => idb.RowSet(table, createResults(jobId, recipients, rows, reasons)));
 };
 
 const getNames = ({ results }) => results.map(({ cells }) => cells[0]);
 
 test("the successful and the failed recipients of a job have their own lists, the newest ones first", async () => {
-    const { PAGE_SIZE, clearResults, loadResults } = await import("../src/client/results.js");
+    const { PAGE_SIZE, clearResults, loadResults } = await import("../src/client/sending/results.js");
     const rows = Array.from({ "length": PAGE_SIZE + 2 }, (_, index) => [`N${index}`, `n${index}@b.hu`]);
     await save(1, RECIPIENTS, rows, rows.map(() => null));
     await save(1, RECIPIENTS, [["Bad", "bad"], ["Good", "good@b.hu"]], ["error-email", null]);
@@ -41,8 +41,8 @@ test("the successful and the failed recipients of a job have their own lists, th
 });
 
 test("the recipients of a list can wait for the message again", async () => {
-    const { loadRecipients, saveRecipients } = await import("../src/client/recipients.js");
-    const { loadResults, retryResults } = await import("../src/client/results.js");
+    const { loadRecipients, saveRecipients } = await import("../src/client/recipients/recipients.js");
+    const { loadResults, retryResults } = await import("../src/client/sending/results.js");
     await save(3, RECIPIENTS, [["Anna", "anna@b.hu"], ["Bea", "bea@b.hu"]], ["550 Unknown user", "result-lost"]);
     await save(3, RECIPIENTS, [["Cili", "cili@b.hu"]], [null]);
 
@@ -65,8 +65,8 @@ test("the recipients of a list can wait for the message again", async () => {
 });
 
 test("the results are deleted together with their job", async () => {
-    const { deleteJobs, saveJob } = await import("../src/client/jobs.js");
-    const { loadResults } = await import("../src/client/results.js");
+    const { deleteJobs, saveJob } = await import("../src/client/jobs/jobs.js");
+    const { loadResults } = await import("../src/client/sending/results.js");
     for (const id of [10, 11]) {
         await saveJob({ "id": id, "name": "Job", "senders": [] });
         await save(id, RECIPIENTS, [["Anna", "anna@b.hu"], ["Bea", "bea"]], [null, "error-email"]);

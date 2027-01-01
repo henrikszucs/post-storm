@@ -1,7 +1,7 @@
-import { createImage, packImages, readImage, registerImage, setImageWidth } from "./images.js";
-import { text } from "./language.js";
-import { showError } from "./messages.js";
-import { hasTakenImages, takeImages } from "./pasted.js";
+import { text } from "../common/language.js";
+import { showError } from "../common/messages.js";
+import { createImage, packImages, readImage, registerImage, setImageWidth } from "../letter/images.js";
+import { hasTakenImages, takeImages } from "./pasted-images.js";
 
 // The browser can show these, the other types can only be attached
 const IMAGE_TYPE = /^image\/(?:avif|bmp|gif|jpeg|png|svg\+xml|webp)$/;
