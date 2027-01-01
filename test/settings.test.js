@@ -45,6 +45,20 @@ test("a connection of an earlier version gets the default speed and batch", asyn
     assert.deepEqual(connections.map((connection) => [connection["speed"], connection["batch"]]), [[DEFAULT_SPEED, DEFAULT_BATCH], [speed, batch]]);
 });
 
+test("a sender needs a valid address, which can also be the one of the user", async () => {
+    const { hasSenderAddress } = await import("../src/client/settings/settings.js");
+    const find = (senders, user) => senders.filter((from) => hasSenderAddress({ "from": from, "user": user }));
+    const names = ["", "Shop", "Shop, Inc."];
+    const addresses = ["info@example.com", "<info@example.com>", "Shop <info@example.com>", "\"Shop\" <info@ékszer.hu>"];
+    const wrong = [
+        "Shop <info@example.com", "Shop info@example.com>", "Shop info@example.com", "info@example.com (Shop)", "Shop @ Home",
+        "Shop <info@example>", "Shop <>", "info@example.com, shop@example.com", "Shop <info@example.com> <shop@example.com>"
+    ];
+    const all = [...names, ...addresses, ...wrong];
+    assert.deepEqual(find(all, "user@example.com"), [...names, ...addresses]);
+    assert.deepEqual(find(all, "apikey"), addresses);
+});
+
 test("a failed write is reported", async (t) => {
     const { loadSettings, saveSetting } = await import("../src/client/settings/settings.js");
     await loadSettings();

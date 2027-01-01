@@ -35,17 +35,17 @@ const createServer = () => {
     return server;
 };
 
-const createLetter = (isPersonal) => async () => ({
+const createLetter = (isPersonal, loadFiles) => async () => ({
     "isPersonal": isPersonal,
     "priority": "normal",
-    "loadFiles": async () => [],
+    "loadFiles": loadFiles,
     "fill": ([email]) => ({ "subject": isPersonal ? `Hello ${email}` : "Hello" })
 });
 
-const setup = async ({ connections = [{ "id": "1", ...CONNECTION }], isPersonal = false } = {}) => {
+const setup = async ({ connections = [{ "id": "1", ...CONNECTION }], isPersonal = false, loadFiles = async () => [] } = {}) => {
     const { setupSending } = await import("../src/client/sending/sending.js");
     const settings = { "connections": connections };
-    return { "settings": settings, "sending": setupSending(settings, createLetter(isPersonal)) };
+    return { "settings": settings, "sending": setupSending(settings, createLetter(isPersonal, loadFiles)) };
 };
 
 const createJob = async (emails, senders = ["1"]) => {
@@ -81,6 +81,19 @@ const load = async ({ id }) => {
 };
 
 const getRecipients = ({ messages }) => messages.map(({ recipients }) => recipients);
+
+// What changes the recipients can only be stored after this time
+const keepBusy = async (time) => {
+    const { getTable } = await import("../src/client/common/database.js");
+    const table = getTable("recipients");
+    const end = performance.now() + time;
+    const repeat = () => {
+        if (performance.now() < end) {
+            table.get(0).onsuccess = repeat;
+        }
+    };
+    repeat();
+};
 
 test("a message without placeholders goes to as many recipients at once as the connection allows", async () => {
     const server = createServer();
@@ -161,7 +174,6 @@ test("a paused job finishes its last message and continues later with the others
 });
 
 test("nothing is left of a job that is deleted while its last message is being sent", async () => {
-    const { getTable } = await import("../src/client/common/database.js");
     const { deleteJobs } = await import("../src/client/jobs/jobs.js");
     const server = createServer();
     const answer = Promise.withResolvers();
@@ -172,15 +184,7 @@ test("nothing is left of a job that is deleted while its last message is being s
     await until(() => server["messages"].length === 1);
 
     const paused = sending["pause"](job["id"]);
-    // The end of the job can only be stored after this
-    const table = getTable("recipients");
-    const end = performance.now() + 100;
-    const keepBusy = () => {
-        if (performance.now() < end) {
-            table.get(0).onsuccess = keepBusy;
-        }
-    };
-    keepBusy();
+    await keepBusy(100);
     answer.resolve([null, null]);
     await paused;
     await deleteJobs([job["id"]]);
@@ -216,6 +220,31 @@ test("more connections send at the same time, and the jobs of a connection take 
     assert.deepEqual(new Set(sentBy("fast").slice(0, 2).map(([job]) => job)), new Set(["1", "2"]));
     assert.deepEqual((await load(first))["sent"].sort(), ["1a@b.hu", "1b@b.hu", "1c@b.hu", "1d@b.hu"]);
     assert.deepEqual((await load(second))["sent"], ["2a@b.hu", "2b@b.hu"]);
+});
+
+test("a job waits for its turn until everything of it is ready", async () => {
+    const server = createServer();
+    let files = [];
+    // One message in every 100 ms
+    const connections = [{ "id": "1", ...CONNECTION, "speed": 36000, "batch": 1 }];
+    const { sending } = await setup({ "connections": connections, "loadFiles": async () => files });
+    const first = await createJob(["1a@b.hu", "1b@b.hu", "1c@b.hu"]);
+    const second = await createJob(["2a@b.hu", "2b@b.hu"]);
+    await sending["start"](first);
+
+    const loading = Promise.withResolvers();
+    files = loading.promise;
+    const started = sending["start"](second);
+    // After this message it is the turn of the second job
+    await until(() => sending["getState"](first["id"])["waiting"] === 1);
+    // Its start is stored later than the time of the next message
+    await keepBusy(200);
+    loading.resolve([]);
+    await started;
+    await Promise.all([untilEnd(sending, first), untilEnd(sending, second)]);
+
+    assert.deepEqual(await load(second), { "waiting": [], "sent": ["2a@b.hu", "2b@b.hu"], "failed": [] });
+    assert.deepEqual((await load(first))["sent"], ["1a@b.hu", "1b@b.hu", "1c@b.hu"]);
 });
 
 test("a message is not sent sooner than the speed of the connection allows", async () => {

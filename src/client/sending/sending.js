@@ -34,7 +34,8 @@ export const setupSending = (settings, prepareLetter) => {
         }
     };
 
-    const canSend = (sending) => !isHalted && !sending["isStopping"] && hasWaiting(sending);
+    // A job gets its recipients a little sooner than its message, and another one can be sent meanwhile
+    const canSend = (sending) => !isHalted && !sending["isStopping"] && sending["letter"] !== null && hasWaiting(sending);
 
     // Ends the jobs that have nothing more to send, but not before their last messages have a result
     const finish = async () => {

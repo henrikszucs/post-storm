@@ -11,7 +11,8 @@ const MESSAGE = { "recipients": ["a@b.hu"], "isPersonal": true, "subject": "Hell
 
 // Answers like a mail server, but without encryption. It knows from the texts what the tests want from it.
 const startServer = async (t) => {
-    const server = { "messages": [], "connections": 0 };
+    // The limit is for the messages of one connection
+    const server = { "messages": [], "connections": 0, "limit": Infinity };
     const sockets = new Set();
     const listener = net.createServer((socket) => {
         server["connections"]++;
@@ -20,13 +21,18 @@ const startServer = async (t) => {
         const say = (line) => socket.write(`${line}\r\n`);
         let recipients = [];
         let content = null;
+        let taken = 0;
         const finish = (message) => {
             content = null;
             if (message.includes("Subject: Lost")) {
                 socket.destroy();
             } else if (message.includes("Subject: Spam")) {
                 say("554 5.7.1 Spam");
+            } else if (message.includes("Subject: Late")) {
+                say("421 4.3.2 Shutting down");
+                socket.end();
             } else {
+                taken++;
                 server["messages"].push({ "recipients": recipients, "content": message });
                 say("250 OK");
             }
@@ -37,6 +43,9 @@ const startServer = async (t) => {
                 say("250-smtp.example.com\r\n250 AUTH PLAIN");
             } else if (command === "AUTH") {
                 say(atob(line.split(" ").at(-1)).endsWith("wrong") ? "535 5.7.8 Wrong password" : "235 OK");
+            } else if (command === "MAIL" && taken >= server["limit"]) {
+                say("421 4.7.0 Too many messages");
+                socket.end();
             } else if (command === "RCPT") {
                 const [, address] = /<(.*)>/.exec(line);
                 if (address.startsWith("unknown")) {
@@ -163,4 +172,33 @@ test("a connection stays open between the messages, and a lost one is opened aga
     // The settings could be changed since the last message
     await assert.rejects(connect({ ...CONNECTION, "password": "wrong" }), { "code": "EAUTH" });
     assert.equal(server["messages"].length, 3);
+});
+
+test("a message that is one too many for a connection is sent through a new one", async (t) => {
+    const server = await startServer(t);
+    const file = { "id": "logo", "name": "logo.png", "type": "image/png", "content": new TextEncoder().encode("image").buffer };
+    server["limit"] = 2;
+    for (let count = 1; count <= 5; count++) {
+        assert.deepEqual(await send({ "subject": `Hello ${count}`, "files": [file] }), [null]);
+    }
+    assert.equal(server["connections"], 3);
+    assert.equal(server["messages"].length, 5);
+    for (const [index, { content }] of server["messages"].entries()) {
+        assert.ok(content.includes(`Subject: Hello ${index + 1}\n`));
+        assert.ok(content.includes(btoa("image")));
+    }
+
+    // The next connection has the same problem, so another one would not help
+    server["limit"] = 0;
+    assert.deepEqual(await send({}), ["421 4.7.0 Too many messages"]);
+    assert.equal(server["connections"], 4);
+    assert.deepEqual(await send({}), ["421 4.7.0 Too many messages"]);
+    assert.equal(server["connections"], 5);
+    assert.equal(server["messages"].length, 5);
+});
+
+test("a message is not sent again when its content was already sent", async (t) => {
+    const server = await startServer(t);
+    assert.deepEqual(await send({ "subject": "Late" }), ["421 4.3.2 Shutting down"]);
+    assert.equal(server["connections"], 1);
 });

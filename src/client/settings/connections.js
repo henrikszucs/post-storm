@@ -1,7 +1,7 @@
 import { setText, text, translate } from "../common/language.js";
 import { confirmDelete, showError, showMessage } from "../common/messages.js";
 import { getErrorText } from "./connection-errors.js";
-import { DEFAULT_BATCH, DEFAULT_SPEED, saveSetting } from "./settings.js";
+import { DEFAULT_BATCH, DEFAULT_SPEED, hasSenderAddress, saveSetting } from "./settings.js";
 
 // What is told about a number of a connection that is not in its range
 const RANGE_ERRORS = {
@@ -131,12 +131,25 @@ export const setupConnections = (settings, providerPorts) => {
     });
     // The browser would write these in the language of the system
     form.addEventListener("invalid", ({ target }) => {
-        target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : RANGE_ERRORS[target.name]));
+        // The sender already has a message, it is checked below
+        if (!target.validity.customError) {
+            target.setCustomValidity(text(target.validity.valueMissing ? "error-required" : RANGE_ERRORS[target.name]));
+        }
     }, true);
-    form.addEventListener("input", ({ target }) => target.setCustomValidity(""));
+    form.addEventListener("input", ({ target }) => {
+        target.setCustomValidity("");
+        // A change of the user can also correct the sender
+        from.setCustomValidity("");
+    });
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const { connection, row } = edited;
+        // The test of the connection does not notice this, but the server would refuse every message
+        if (!hasSenderAddress({ "from": from.value.trim(), "user": user.value.trim() })) {
+            from.setCustomValidity(text("error-from"));
+            from.reportValidity();
+            return;
+        }
         // A double click would add a new connection twice
         event.submitter.disabled = true;
         try {

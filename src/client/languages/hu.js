@@ -172,6 +172,7 @@ export default {
 
     "error-required": "Ezt a mezőt ki kell tölteni.",
     "error-port": "A port egy egész szám 1 és 65535 között.",
+    "error-from": "A feladóhoz érvényes email cím kell, például: Név <nev@example.com>",
     "error-speed": "A sebesség egy egész szám 1 és 100000 között.",
     "error-batch": "A címzettek száma egy egész szám 1 és 1000 között.",
     "error-load": "Nem sikerült betölteni a beállításokat.",

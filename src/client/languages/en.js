@@ -172,6 +172,7 @@ export default {
 
     "error-required": "Fill in this field.",
     "error-port": "The port is a whole number between 1 and 65535.",
+    "error-from": "The sender needs a valid email address, for example: Name <name@example.com>",
     "error-speed": "The speed is a whole number between 1 and 100000.",
     "error-batch": "The number of recipients is a whole number between 1 and 1000.",
     "error-load": "The settings could not be loaded.",

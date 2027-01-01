@@ -16,7 +16,7 @@ const LOST = ["ECONNECTION", "ESOCKET", "ETIMEDOUT"];
 // Only writes the messages, they are sent through the connections below
 const composer = nodemailer.createTransport({ "streamTransport": true });
 
-// The open connections by the ids of their settings
+// The open connections and their settings by the ids of these
 const connections = new Map();
 
 // Runs one step of a connection and waits for the answer of the server
@@ -71,22 +71,28 @@ const disconnect = (id) => {
     connections.delete(id);
 };
 
+const reconnect = async (connection) => {
+    const { id } = connection;
+    disconnect(id);
+    connections.set(id, { "connection": connection, "smtp": await signIn(connection), "isUsed": false });
+};
+
 // Makes a connection ready for the next message, it stays open between the messages
 const connect = async (connection) => {
-    const { id, host, port, user, password } = connection;
-    const key = JSON.stringify([host, port, user, password]);
-    const { smtp, ...current } = connections.get(id) ?? {};
-    if (current["key"] === key) {
+    const current = connections.get(connection["id"]);
+    const isSame = (key) => current?.["connection"][key] === connection[key];
+    if (["host", "port", "user", "password"].every(isSame)) {
+        const { smtp } = current;
         try {
             // The server could close it since the last message
             await run(smtp, (done) => smtp.reset(done), TIMEOUT);
+            current["isUsed"] = true;
             return;
         } catch {
             smtp.close();
         }
     }
-    disconnect(id);
-    connections.set(id, { "key": key, "smtp": await signIn(connection) });
+    await reconnect(connection);
 };
 
 // Some servers do not know the accents of a domain
@@ -101,18 +107,42 @@ const readSender = ({ from, user }) => {
     return { "name": name, "address": toAscii(address) };
 };
 
+// Writes a message and sends it through an open connection
+const deliver = async (id, envelope, content) => {
+    const { connection, smtp, isUsed } = connections.get(id);
+    const { message } = await composer.sendMail(content);
+    try {
+        // The errors of a message are stored in its envelope, so every try needs a new one
+        return await run(smtp, (done) => smtp.send({ ...envelope }, message, done));
+    } catch (error) {
+        // Some servers only take a few messages in a connection, and say this before they get the content of the next one.
+        // Nobody can get that one twice, so it is sent through a new connection.
+        const isFull = isUsed && error.responseCode === 421 && error.code !== "EMESSAGE";
+        if (!isFull) {
+            throw error;
+        }
+        try {
+            await reconnect(connection);
+        } catch {
+            // The message was surely not sent, which is only known from the first error
+            throw error;
+        }
+        return deliver(id, envelope, content);
+    }
+};
+
 // Sends a message and returns what the server answered for each recipient, which is null when it took the message.
 // Returns only null when the connection was lost, because nobody knows then whether the message was sent.
 const sendMessage = async (connection, { recipients, isPersonal, subject, html, text, priority, files }) => {
-    const { smtp } = connections.get(connection["id"]);
     const sender = readSender(connection);
     const addresses = recipients.map(toAscii);
     const findAnswers = (errors) => {
         const answers = new Map(errors.map(({ recipient, response }) => [recipient, response]));
         return addresses.map((address) => answers.get(address) ?? null);
     };
+    const envelope = { "from": sender["address"], "to": Array.from(new Set(addresses)) };
     try {
-        const { message } = await composer.sendMail({
+        const { rejectedErrors = [] } = await deliver(connection["id"], envelope, {
             "from": sender,
             // The recipients of a blind carbon copy do not see each other, but a message to nobody would look like spam
             "to": isPersonal ? addresses : sender,
@@ -127,8 +157,6 @@ const sendMessage = async (connection, { recipients, isPersonal, subject, html, 
                 "content": Buffer.from(content)
             }))
         });
-        const envelope = { "from": sender["address"], "to": Array.from(new Set(addresses)) };
-        const { rejectedErrors = [] } = await run(smtp, (done) => smtp.send(envelope, message, done));
         return findAnswers(rejectedErrors);
     } catch (error) {
         if (error.rejectedErrors !== undefined) {
